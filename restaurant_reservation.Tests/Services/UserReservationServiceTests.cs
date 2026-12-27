@@ -43,7 +43,7 @@ public class UserReservationServiceTests
         // Arrange
         var dto = new UserReservationDto
         {
-            CustomerId = 1,
+            CustomerId = 99,
             ReservationDate = DateTime.Today.AddDays(1),
             NumberOfGuests = 2,
             ReservationHour = "19:00"
@@ -53,6 +53,7 @@ public class UserReservationServiceTests
         {
             Id = 10,
             Number = 5,
+            Seats = 4,
             GuestReservations = new List<GuestReservation>(),
             UserReservations = new List<UserReservation>()
         };
@@ -73,7 +74,7 @@ public class UserReservationServiceTests
         };
 
         _userManagerMock
-            .Setup(m => m.FindByIdAsync(dto.CustomerId.ToString()))
+            .Setup(m => m.FindByIdAsync("1"))
             .ReturnsAsync(customer);
 
         UserReservation? capturedReservation = null;
@@ -82,7 +83,7 @@ public class UserReservationServiceTests
             .Callback<UserReservation>(r => capturedReservation = r);
 
         // Act
-        var (success, errorMessage, reservation) = await _service.CreateUserReservationAsync(dto);
+        var (success, errorMessage, reservation) = await _service.CreateUserReservationAsync(1, dto);
 
         // Assert
         Assert.True(success);
@@ -116,11 +117,11 @@ public class UserReservationServiceTests
             .Returns(tables);
 
         // Act
-        var (success, errorMessage, reservation) = await _service.CreateUserReservationAsync(dto);
+        var (success, errorMessage, reservation) = await _service.CreateUserReservationAsync(1, dto);
 
         // Assert
         Assert.False(success);
-        Assert.Equal("No available tables for the requested date and time.", errorMessage);
+        Assert.Equal("No available tables for the requested date, time and number of guests.", errorMessage);
         Assert.Null(reservation);
         _userReservationRepositoryMock.Verify(r => r.Add(It.IsAny<UserReservation>()), Times.Never);
     }

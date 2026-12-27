@@ -50,26 +50,17 @@ namespace restaurant_reservation.Services.Concrete
 
         public async Task<(bool Success, string? ErrorMessage, GuestReservation? Reservation)> CreateGuestReservationAsync(GuestReservationDto dto)
         {
-            var requestedDate = dto.ReservationDate.Date;
-            var requestedHour = int.Parse(dto.ReservationHour.Split(':')[0]);
-
-            var availableTables = _tableRepository.Tables()
-                .Where(table => !table.GuestReservations.Any(r =>
-                    r.ReservationDate.Date == requestedDate &&
-                    r.ReservationDate.Hour == requestedHour) &&
-                !table.UserReservations.Any(r =>
-                    r.ReservationDate.Date == requestedDate &&
-                    r.ReservationDate.Hour == requestedHour))
-               .ToList();
-
-            if (!availableTables.Any())
+            var (error, startsAt) = ReservationRules.Validate(dto.ReservationDate, dto.ReservationHour, dto.NumberOfGuests);
+            if (error != null)
             {
-                return (false, "No available tables for the requested date and time.", null);
+                return (false, error, null);
             }
 
-            var table = availableTables.First();
-            var requestedDateWithHour = new DateTime(
-            requestedDate.Year, requestedDate.Month, requestedDate.Day, requestedHour, 0, 0);
+            var table = ReservationRules.FindSmallestFreeTable(_tableRepository.Tables(), startsAt, dto.NumberOfGuests);
+            if (table == null)
+            {
+                return (false, "No available tables for the requested date, time and number of guests.", null);
+            }
 
             var guestReservation = new GuestReservation
             {
@@ -77,7 +68,7 @@ namespace restaurant_reservation.Services.Concrete
                 Email = dto.Email,
                 PhoneNumber = dto.PhoneNumber,
                 NumberOfGuests = dto.NumberOfGuests,
-                ReservationDate = requestedDateWithHour,
+                ReservationDate = startsAt,
                 TableId = table.Id,
                 Table = table,
                 CreatedAt = DateTime.UtcNow
@@ -93,8 +84,8 @@ namespace restaurant_reservation.Services.Concrete
                 Body = 
                     $"Sayýn {dto.FullName},\n\n" +
                     $"Rezervasyonunuz baþarýyla oluþturuldu!\n\n" +
-                    $"Tarih: {requestedDateWithHour:dd.MM.yyyy}\n" +
-                    $"Saat: {requestedDateWithHour:HH:mm}\n" +
+                    $"Tarih: {startsAt:dd.MM.yyyy}\n" +
+                    $"Saat: {startsAt:HH:mm}\n" +
                     $"Kiþi Sayýsý: {dto.NumberOfGuests}\n" +
                     $"Masa No: {table.Id}\n\n" +
                     $"Bizi tercih ettiðiniz için teþekkür ederiz!"

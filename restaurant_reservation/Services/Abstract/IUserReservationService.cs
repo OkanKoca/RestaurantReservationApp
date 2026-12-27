@@ -8,7 +8,7 @@ namespace restaurant_reservation.Services.Abstract
     {
         List<AdminUserReservationDto> GetAllUserReservations();
         UserReservation? GetUserReservationById(int id);
-        Task<(bool Success, string? ErrorMessage, UserReservation? Reservation)> CreateUserReservationAsync(UserReservationDto dto);
+        Task<(bool Success, string? ErrorMessage, UserReservation? Reservation)> CreateUserReservationAsync(int customerId, UserReservationDto dto);
         void UpdateUserReservation(int id, UserReservationDto dto);
         Task<bool> ToggleReservationStatusAsync(int id);
         Task<List<UserReservationDto>> GetUserReservationsAsync(int userId);

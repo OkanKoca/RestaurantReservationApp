@@ -56,7 +56,7 @@ public class GuestReservationServiceTests
 
         // Assert
         Assert.False(success);
-        Assert.Equal("No available tables for the requested date and time.", errorMessage);
+        Assert.Equal("No available tables for the requested date, time and number of guests.", errorMessage);
         Assert.Null(reservation);
         _guestReservationRepositoryMock.Verify(r => r.Add(It.IsAny<GuestReservation>()), Times.Never);
     }
@@ -79,6 +79,7 @@ public class GuestReservationServiceTests
         {
             Id = 1,
             Number = 5,
+            Seats = 4,
             GuestReservations = new List<GuestReservation>(),
             UserReservations = new List<UserReservation>()
         };

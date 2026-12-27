@@ -66,7 +66,12 @@ namespace restaurant_reservation.Controllers
                 return BadRequest(ModelState);
             }
 
-            var result = await _userReservationService.CreateUserReservationAsync(userReservationDto);
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (userId == null)
+                return Unauthorized();
+
+            var result = await _userReservationService.CreateUserReservationAsync(int.Parse(userId), userReservationDto);
 
             if (!result.Success)
             {
