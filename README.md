@@ -147,3 +147,28 @@ A background worker / consumer can:
 - HTML5, CSS3, JavaScript
 
 ---
+
+## Getting Started
+
+You need the .NET 8 SDK (or newer, with the .NET 8 runtime). Redis and RabbitMQ are optional.
+
+```bash
+git clone https://github.com/OkanKoca/RestaurantReservationApp.git
+cd RestaurantReservationApp
+dotnet dev-certs https --trust
+dotnet run --project restaurant_reservation --launch-profile https
+```
+
+In a second terminal:
+
+```bash
+dotnet run --project restaurant_reservation_system --launch-profile https
+```
+
+- Web app: https://localhost:7100
+- API (Swagger): https://localhost:7284/swagger
+
+On the first run the API creates the SQLite database and adds sample tables, menus and a demo admin. The demo login is under `SeedAdmin` in `restaurant_reservation/appsettings.Development.json`.
+
+- **Redis:** without a connection string the API caches in memory. To use Redis, set `ConnectionStrings:Redis` (for example `localhost:6379`).
+- **RabbitMQ:** the API connects to `localhost:5672`. If it is not running, reservations still work but email messages are not queued.

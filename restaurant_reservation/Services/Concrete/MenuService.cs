@@ -111,7 +111,7 @@ namespace restaurant_reservation.Services.Concrete
             return menu;
         }
 
-        public async void UpdateMenu(int id, MenuDto menuDto)
+        public async Task UpdateMenuAsync(int id, MenuDto menuDto)
         {
             var drinks = GetDrinkList(menuDto.DrinkIds);
             var foods = GetFoodList(menuDto.FoodIds);
@@ -132,7 +132,7 @@ namespace restaurant_reservation.Services.Concrete
             await _distributedCache.RemoveAsync(MenuCacheKey);
         }
 
-        public async void DeleteMenu(int id)
+        public async Task DeleteMenuAsync(int id)
         {
             _menuRepository.Delete(id);
             await _distributedCache.RemoveAsync(MenuCacheKey);

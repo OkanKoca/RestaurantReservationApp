@@ -12,10 +12,10 @@ namespace restaurant_reservation.Data.Concrete
             _restaurantContext = restaurantContext;
         }
 
-        public async void Add(Table table)
+        public void Add(Table table)
         {
             _restaurantContext.Tables.Add(table);
-            await _restaurantContext.SaveChangesAsync();
+            _restaurantContext.SaveChanges();
         }
 
         public void Delete(int id)
@@ -47,10 +47,10 @@ namespace restaurant_reservation.Data.Concrete
                 ?? throw new KeyNotFoundException($"Table with number {number} not found.");
         }
 
-        public async void Update(Table table)
+        public void Update(Table table)
         {
             _restaurantContext.Tables.Update(table);
-            await _restaurantContext.SaveChangesAsync();
+            _restaurantContext.SaveChanges();
         }
     }
 }

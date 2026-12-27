@@ -75,11 +75,7 @@ namespace restaurant_reservation.Services.Concrete
         {
             var drink = _mapper.Map<Drink>(drinkDto);
 
-            var menu = _menuRepository.Menus().FirstOrDefault(m => m.Id == drinkDto.MenuId);
-            if (menu != null)
-            {
-                drink.Menu = menu;
-            }
+            drink.Menu = _menuRepository.GetById(drinkDto.MenuId);
 
             _drinkRepository.Add(drink);
             await _distributedCache.RemoveAsync(DrinksCacheKey);

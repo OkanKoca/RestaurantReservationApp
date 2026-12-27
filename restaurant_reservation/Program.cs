@@ -22,11 +22,19 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
 builder.Services.AddSignalR();
 builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
-builder.Services.AddStackExchangeRedisCache(options =>
+var redisConnection = builder.Configuration.GetConnectionString("Redis");
+if (string.IsNullOrEmpty(redisConnection))
 {
-    options.Configuration = "localhost:6379";
-    options.InstanceName = "RestaurantReservation_";
-});
+    builder.Services.AddDistributedMemoryCache();
+}
+else
+{
+    builder.Services.AddStackExchangeRedisCache(options =>
+    {
+        options.Configuration = redisConnection;
+        options.InstanceName = "RestaurantReservation_";
+    });
+}
 
 // RabbitMQ Services
 builder.Services.AddSingleton<IRabbitMQPublisher, RabbitMQPublisher>();
@@ -100,6 +108,21 @@ builder.Services.AddScoped<IUserService, UserService>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<RestaurantContext>();
+    await context.Database.MigrateAsync();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await SeedData.InitializeAsync(
+            context,
+            scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>(),
+            app.Configuration["SeedAdmin:Email"]!,
+            app.Configuration["SeedAdmin:Password"]!);
+    }
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -113,6 +136,20 @@ app.UseHttpsRedirection();
 app.UseCors("SignalR");
 
 app.UseAuthorization();
+
+// Repositories throw KeyNotFoundException for a missing record.
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next(context);
+    }
+    catch (KeyNotFoundException ex)
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        await context.Response.WriteAsJsonAsync(new { ex.Message });
+    }
+});
 
 
 app.MapControllers();

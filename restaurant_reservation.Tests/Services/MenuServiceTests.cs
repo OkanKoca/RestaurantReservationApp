@@ -90,7 +90,7 @@ public class MenuServiceTests
     }
 
     [Fact]
-    public void UpdateMenu_ValidData_UpdatesMenu()
+    public async Task UpdateMenuAsync_ValidData_UpdatesMenu()
     {
         // Arrange
         var existing = new Menu
@@ -118,7 +118,7 @@ public class MenuServiceTests
         _foodRepositoryMock.Setup(r => r.GetById(1)).Returns(food);
 
         // Act
-        _service.UpdateMenu(1, menuDto);
+        await _service.UpdateMenuAsync(1, menuDto);
 
         // Assert
         Assert.Equal("New", existing.Name);
@@ -127,10 +127,20 @@ public class MenuServiceTests
     }
 
     [Fact]
-    public void DeleteMenu_CallsRepository()
+    public async Task UpdateMenuAsync_NotFound_ThrowsKeyNotFoundException()
+    {
+        // Arrange
+        _menuRepositoryMock.Setup(r => r.GetById(It.IsAny<int>())).Throws(new KeyNotFoundException());
+
+        // Act & Assert
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => _service.UpdateMenuAsync(1, new MenuDto()));
+    }
+
+    [Fact]
+    public async Task DeleteMenuAsync_CallsRepository()
     {
         // Act
-        _service.DeleteMenu(1);
+        await _service.DeleteMenuAsync(1);
 
         // Assert
         _menuRepositoryMock.Verify(r => r.Delete(1), Times.Once);

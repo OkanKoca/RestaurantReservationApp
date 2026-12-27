@@ -11,10 +11,10 @@ namespace restaurant_reservation.Data.Concrete
         public DrinkRepository(RestaurantContext restaurantContext) { 
             _restaurantContext = restaurantContext;
         }
-        public async void Add(Drink drink)
+        public void Add(Drink drink)
             {
             _restaurantContext.Drinks.Add(drink);
-            await _restaurantContext.SaveChangesAsync();
+            _restaurantContext.SaveChanges();
         }
         public Drink GetById(int id)
         {
@@ -27,7 +27,7 @@ namespace restaurant_reservation.Data.Concrete
 
             return drink;
         }
-        public async void Update(Drink drink)
+        public void Update(Drink drink)
         {
             if(drink == null)
             {
@@ -35,7 +35,7 @@ namespace restaurant_reservation.Data.Concrete
             }
 
             _restaurantContext.Drinks.Update(drink);
-            await _restaurantContext.SaveChangesAsync();
+            _restaurantContext.SaveChanges();
         }
 
         public void Delete(int id)

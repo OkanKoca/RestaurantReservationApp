@@ -13,10 +13,10 @@ namespace restaurant_reservation.Data.Concrete
             _restaurantContext = restaurantContext;
         }
 
-        public async void Add(UserReservation userReservation)
+        public void Add(UserReservation userReservation)
         {
             _restaurantContext.Reservations.Add(userReservation);
-            await _restaurantContext.SaveChangesAsync();
+            _restaurantContext.SaveChanges();
         }
 
         public void Delete(int id)
@@ -42,10 +42,10 @@ namespace restaurant_reservation.Data.Concrete
             return userReservation;
         }
 
-        public async void Update(UserReservation userReservation)
+        public void Update(UserReservation userReservation)
         {
             _restaurantContext.Reservations.Update(userReservation);
-            await _restaurantContext.SaveChangesAsync();
+            _restaurantContext.SaveChanges();
         }
     }
 }

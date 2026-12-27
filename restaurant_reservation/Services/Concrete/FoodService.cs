@@ -79,11 +79,7 @@ namespace restaurant_reservation.Services.Concrete
         {
             var food = _mapper.Map<Food>(foodDto);
 
-            var menu = _menuRepository.Menus().FirstOrDefault(m => m.Id == food.MenuId);
-            if (menu != null)
-            {
-                food.Menu = menu;
-            }
+            food.Menu = _menuRepository.GetById(foodDto.MenuId);
 
             _foodRepository.Add(food);
             await _distributedCache.RemoveAsync(FoodsCacheKey);

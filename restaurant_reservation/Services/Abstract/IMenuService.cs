@@ -11,7 +11,7 @@ namespace restaurant_reservation.Services.Abstract
         List<DrinkDto> GetMenuDrinks(int id);
         List<FoodDto> GetMenuFoods(int id);
         Task<Menu> CreateMenuAsync(MenuDto menuDto);
-        void UpdateMenu(int id, MenuDto menuDto);
-        void DeleteMenu(int id);
+        Task UpdateMenuAsync(int id, MenuDto menuDto);
+        Task DeleteMenuAsync(int id);
     }
 }

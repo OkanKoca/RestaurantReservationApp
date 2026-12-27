@@ -65,7 +65,7 @@ public async Task<IActionResult> Post(MenuDto menuDto)
 
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
-    public IActionResult UpdateMenu(int id, MenuDto menuDto)
+    public async Task<IActionResult> UpdateMenu(int id, MenuDto menuDto)
      {
             if (menuDto == null || !ModelState.IsValid)
       {
@@ -74,7 +74,7 @@ public async Task<IActionResult> Post(MenuDto menuDto)
 
   try
        {
-    _menuService.UpdateMenu(id, menuDto);
+    await _menuService.UpdateMenuAsync(id, menuDto);
                 return NoContent();
       }
  catch (KeyNotFoundException)
@@ -85,9 +85,9 @@ public async Task<IActionResult> Post(MenuDto menuDto)
 
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-   public IActionResult Delete(int id)
+   public async Task<IActionResult> Delete(int id)
         {
-  _menuService.DeleteMenu(id);
+  await _menuService.DeleteMenuAsync(id);
             return NoContent();
     }
     }
