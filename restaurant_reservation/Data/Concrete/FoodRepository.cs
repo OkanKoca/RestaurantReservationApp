@@ -49,7 +49,7 @@ namespace restaurant_reservation.Data.Concrete
 
         public IQueryable<Food> Foods()
         {
-            return _restaurantContext.Foods; 
+            return _restaurantContext.Foods.OrderBy(f => f.Id); 
         }
 
 

@@ -26,7 +26,7 @@ namespace restaurant_reservation.Data.Concrete
 
         public IQueryable<Table> Tables()
         {
-            return _restaurantContext.Tables.Include(t=> t.UserReservations).Include(t=> t.GuestReservations);
+            return _restaurantContext.Tables.Include(t=> t.UserReservations).Include(t=> t.GuestReservations).OrderBy(t => t.Id);
         }
 
         public Table GetById(int id)

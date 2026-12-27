@@ -51,7 +51,7 @@ namespace restaurant_reservation.Data.Concrete
 
         public IQueryable<Menu> Menus()
         {
-            return _restaurantContext.Menus.Include(f => f.Foods)
+            return _restaurantContext.Menus.OrderBy(m => m.Id).Include(f => f.Foods)
                 .Include(d => d.Drinks);
         }
 

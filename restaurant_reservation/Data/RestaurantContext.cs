@@ -17,6 +17,10 @@ namespace restaurant_reservation_api.Data
         {
             base.OnModelCreating(builder);
 
+            // The restaurant's own clock, not a moment in UTC.
+            builder.Entity<UserReservation>().Property(r => r.ReservationDate).HasColumnType("timestamp without time zone");
+            builder.Entity<GuestReservation>().Property(r => r.ReservationDate).HasColumnType("timestamp without time zone");
+
             builder.Entity<AppRole>().HasData(
                 new AppRole { Id = 1, Name = "Admin", NormalizedName = "ADMIN", ConcurrencyStamp = "abc" },
                 new AppRole { Id = 2, Name = "Customer", NormalizedName = "CUSTOMER", ConcurrencyStamp = "def" }

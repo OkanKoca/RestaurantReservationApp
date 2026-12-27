@@ -18,7 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 //Add services to the container.
 builder.Services.AddDbContext<RestaurantContext>(options => 
-    options.UseSqlite("Data Source=restaurant_reservation"));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Restaurant")));
 
 builder.Services.AddSignalR();
 builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);

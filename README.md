@@ -129,12 +129,12 @@ A background worker / consumer can:
 
 ### Backend
 
-- **.NET 8**
-- **ASP.NET Core 8 (Razor Pages)**
-- **Entity Framework Core 9**
+- **.NET 10**
+- **ASP.NET Core 10 (Web API and MVC)**
+- **Entity Framework Core 10**
 - **ASP.NET Core Identity** (roles, users)
 - **JWT Bearer Authentication**
-- **SQLite** (development database)
+- **PostgreSQL**
 - **SignalR** for real-time communication
 - **Redis** for distributed caching
 - **RabbitMQ** for messaging
@@ -150,11 +150,12 @@ A background worker / consumer can:
 
 ## Getting Started
 
-You need the .NET 8 SDK (or newer, with the .NET 8 runtime). Redis and RabbitMQ are optional.
+You need the .NET 10 SDK (or newer, with the .NET 10 runtime) and Docker. Redis and RabbitMQ are optional.
 
 ```bash
 git clone https://github.com/OkanKoca/RestaurantReservationApp.git
 cd RestaurantReservationApp
+docker compose up -d --wait
 dotnet dev-certs https --trust
 dotnet run --project restaurant_reservation --launch-profile https
 ```
@@ -168,7 +169,9 @@ dotnet run --project restaurant_reservation_system --launch-profile https
 - Web app: https://localhost:7100
 - API (Swagger): https://localhost:7284/swagger
 
-On the first run the API creates the SQLite database and adds sample tables, menus and a demo admin. The demo login is under `SeedAdmin` in `restaurant_reservation/appsettings.Development.json`.
+On the first run the API creates the database schema and adds sample tables, menus and a demo admin. The demo login is under `SeedAdmin` in `restaurant_reservation/appsettings.Development.json`.
 
+- **PostgreSQL:** `compose.yaml` starts it on port 5435, with a password that is only meant for local development. To use another server, change `ConnectionStrings:Restaurant`.
+- **Tests:** `dotnet test` starts its own temporary PostgreSQL, so Docker has to be running.
 - **Redis:** without a connection string the API caches in memory. To use Redis, set `ConnectionStrings:Redis` (for example `localhost:6379`).
 - **RabbitMQ:** the API connects to `localhost:5672`. If it is not running, reservations still work but email messages are not queued.

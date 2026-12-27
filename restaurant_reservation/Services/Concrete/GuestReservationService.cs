@@ -107,7 +107,7 @@ namespace restaurant_reservation.Services.Concrete
             existingReservation.Email = guestReservation.Email;
             existingReservation.PhoneNumber = guestReservation.PhoneNumber;
             existingReservation.NumberOfGuests = guestReservation.NumberOfGuests;
-            existingReservation.ReservationDate = guestReservation.ReservationDate;
+            existingReservation.ReservationDate = DateTime.SpecifyKind(guestReservation.ReservationDate, DateTimeKind.Unspecified);
             existingReservation.Table = _tableRepository.GetById(guestReservation.TableId);
             existingReservation.Status = ReservationStatus.Confirmed.ToString();
 
@@ -184,6 +184,8 @@ namespace restaurant_reservation.Services.Concrete
 
         public async Task<List<string>> GetAvailableHoursAsync(DateTime date)
         {
+            date = DateTime.SpecifyKind(date, DateTimeKind.Unspecified);
+
             var existingReservations = await _guestReservationRepository.GuestReservations()
                 .Where(r => r.ReservationDate.Date == date.Date)
                 .ToListAsync();

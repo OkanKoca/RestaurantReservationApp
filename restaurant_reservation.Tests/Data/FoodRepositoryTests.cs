@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using restaurant_reservation.Data.Concrete;
 using restaurant_reservation.Models;
@@ -6,16 +5,15 @@ using restaurant_reservation_api.Data;
 
 namespace restaurant_reservation.Tests.Data;
 
-public class FoodRepositoryTests
+[Collection(PostgresCollection.Name)]
+public class FoodRepositoryTests(PostgresFixture postgres)
 {
     [Fact]
-    public void Add_MissingMenu_ThrowsToCaller()
+    public async Task Add_MissingMenu_ThrowsToCaller()
     {
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        connection.Open();
-        using var context = new RestaurantContext(
-            new DbContextOptionsBuilder<RestaurantContext>().UseSqlite(connection).Options);
-        context.Database.EnsureCreated();
+        await using var context = new RestaurantContext(
+            new DbContextOptionsBuilder<RestaurantContext>().UseNpgsql(await postgres.CreateDatabaseAsync()).Options);
+        await context.Database.EnsureCreatedAsync();
 
         var food = new Food { Name = "Soup", Description = "Warm", MenuId = 999 };
 

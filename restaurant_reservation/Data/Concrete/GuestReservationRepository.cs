@@ -27,7 +27,7 @@ namespace restaurant_reservation.Data.Concrete
 
         public IQueryable<GuestReservation> GuestReservations()
         {
-            return _restaurantContext.GuestReservations;
+            return _restaurantContext.GuestReservations.OrderBy(r => r.Id);
         }
 
         public GuestReservation GetById(int id)

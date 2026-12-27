@@ -50,6 +50,7 @@ namespace restaurant_reservation.Services.Concrete
                      Role = role.Name ?? "Customer"
                 }
             )
+            .OrderBy(user => user.Id)
             .ToListAsync();
         }
 

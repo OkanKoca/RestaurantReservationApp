@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using restaurant_reservation.Models;
@@ -7,17 +6,17 @@ using restaurant_reservation_api.Data;
 
 namespace restaurant_reservation.Tests.Data;
 
-public class SeedDataTests
+[Collection(PostgresCollection.Name)]
+public class SeedDataTests(PostgresFixture postgres)
 {
     [Fact]
     public async Task InitializeAsync_EmptyDatabase_SeedsOnceEvenWhenRunTwice()
     {
-        using var connection = new SqliteConnection("Data Source=:memory:");
-        connection.Open();
+        var connectionString = await postgres.CreateDatabaseAsync();
 
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddDbContext<RestaurantContext>(options => options.UseSqlite(connection));
+        services.AddDbContext<RestaurantContext>(options => options.UseNpgsql(connectionString));
         services.AddIdentityCore<AppUser>()
             .AddRoles<AppRole>()
             .AddEntityFrameworkStores<RestaurantContext>();

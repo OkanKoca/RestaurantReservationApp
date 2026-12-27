@@ -48,7 +48,7 @@ namespace restaurant_reservation.Data.Concrete
 
         public IQueryable<Drink> Drinks()
         {
-            return _restaurantContext.Drinks; 
+            return _restaurantContext.Drinks.OrderBy(d => d.Id); 
         }
 
 

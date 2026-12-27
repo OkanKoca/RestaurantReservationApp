@@ -17,7 +17,7 @@ namespace restaurant_reservation.Services.Concrete
                 return ("Reservation hour must be within working hours.", default);
             }
 
-            var startsAt = date.Date.Add(TimeSpan.Parse(hour!));
+            var startsAt = DateTime.SpecifyKind(date.Date.Add(TimeSpan.Parse(hour!)), DateTimeKind.Unspecified);
 
             return startsAt <= DateTime.Now
                 ? ("Reservation date can't be in the past.", default)
