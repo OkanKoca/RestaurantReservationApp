@@ -79,8 +79,9 @@ public class UserReservationServiceTests
 
         UserReservation? capturedReservation = null;
         _userReservationRepositoryMock
-            .Setup(r => r.Add(It.IsAny<UserReservation>()))
-            .Callback<UserReservation>(r => capturedReservation = r);
+            .Setup(r => r.TryAdd(It.IsAny<UserReservation>()))
+            .Callback<UserReservation>(r => capturedReservation = r)
+            .Returns(true);
 
         // Act
         var (success, errorMessage, reservation) = await _service.CreateUserReservationAsync(1, dto);
@@ -94,7 +95,7 @@ public class UserReservationServiceTests
         Assert.Equal(table.Id, reservation.TableId);
         Assert.Equal(19, reservation.ReservationDate.Hour);
 
-        _userReservationRepositoryMock.Verify(r => r.Add(It.IsAny<UserReservation>()), Times.Once);
+        _userReservationRepositoryMock.Verify(r => r.TryAdd(It.IsAny<UserReservation>()), Times.Once);
         Assert.Same(capturedReservation, reservation);
     }
 
@@ -115,6 +116,9 @@ public class UserReservationServiceTests
         _tableRepositoryMock
             .Setup(r => r.Tables())
             .Returns(tables);
+        _userManagerMock
+            .Setup(m => m.FindByIdAsync("1"))
+            .ReturnsAsync(new AppUser { Id = 1, FirstName = "John", LastName = "Doe" });
 
         // Act
         var (success, errorMessage, reservation) = await _service.CreateUserReservationAsync(1, dto);
@@ -123,7 +127,33 @@ public class UserReservationServiceTests
         Assert.False(success);
         Assert.Equal("No available tables for the requested date, time and number of guests.", errorMessage);
         Assert.Null(reservation);
-        _userReservationRepositoryMock.Verify(r => r.Add(It.IsAny<UserReservation>()), Times.Never);
+        _userReservationRepositoryMock.Verify(r => r.TryAdd(It.IsAny<UserReservation>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateUserReservationAsync_TableTakenMeanwhile_TriesNextTable()
+    {
+        // Arrange
+        var tables = new List<Table> { new() { Id = 1, Seats = 2 }, new() { Id = 2, Seats = 4 } };
+        _tableRepositoryMock.Setup(r => r.Tables()).Returns(tables.AsQueryable());
+        _userManagerMock
+            .Setup(m => m.FindByIdAsync("1"))
+            .ReturnsAsync(new AppUser { Id = 1, FirstName = "John", LastName = "Doe" });
+        _userReservationRepositoryMock
+            .Setup(r => r.TryAdd(It.IsAny<UserReservation>()))
+            .Returns<UserReservation>(r => r.TableId != 1);
+
+        // Act
+        var (success, _, reservation) = await _service.CreateUserReservationAsync(1, new UserReservationDto
+        {
+            ReservationDate = DateTime.Today.AddDays(1),
+            NumberOfGuests = 2,
+            ReservationHour = "19:00"
+        });
+
+        // Assert
+        Assert.True(success);
+        Assert.Equal(2, reservation!.TableId);
     }
 
     [Fact]
@@ -197,12 +227,9 @@ public class UserReservationServiceTests
             Table = new Table
             {
                 Id = 1,
-                UserReservations = new List<UserReservation>(),
-                GuestReservations = new List<GuestReservation>()
+                Seats = 4
             }
         };
-
-        existing.Table.UserReservations.Add(existing);
 
         var dto = new UserReservationDto
         {
@@ -215,17 +242,52 @@ public class UserReservationServiceTests
         _userReservationRepositoryMock
             .Setup(r => r.GetById(existing.Id))
             .Returns(existing);
+        _userReservationRepositoryMock
+            .Setup(r => r.TryUpdate(existing))
+            .Returns(true);
 
         // Act
-        _service.UpdateUserReservation(existing.Id, dto);
+        var (success, _) = _service.UpdateUserReservation(existing.Id, dto);
 
         // Assert
+        Assert.True(success);
         Assert.Equal(4, existing.NumberOfGuests);
         Assert.Equal(dto.Status, existing.Status);
         Assert.Equal(21, existing.ReservationDate.Hour);
         Assert.Equal(dto.ReservationDate.Date, existing.ReservationDate.Date);
 
-        _userReservationRepositoryMock.Verify(r => r.Update(existing), Times.Once);
+        _userReservationRepositoryMock.Verify(r => r.TryUpdate(existing), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(5, "19:00")]
+    [InlineData(2, "03:00")]
+    public void UpdateUserReservation_BreaksRules_ReturnsFailure(int numberOfGuests, string hour)
+    {
+        // Arrange
+        var existing = new UserReservation
+        {
+            Id = 1,
+            NumberOfGuests = 2,
+            ReservationDate = DateTime.Today.AddDays(1),
+            Table = new Table { Id = 1, Seats = 4 }
+        };
+        _userReservationRepositoryMock.Setup(r => r.GetById(existing.Id)).Returns(existing);
+
+        var dto = new UserReservationDto
+        {
+            ReservationDate = DateTime.Today.AddDays(1),
+            NumberOfGuests = numberOfGuests,
+            ReservationHour = hour
+        };
+
+        // Act
+        var (success, errorMessage) = _service.UpdateUserReservation(existing.Id, dto);
+
+        // Assert
+        Assert.False(success);
+        Assert.NotNull(errorMessage);
+        _userReservationRepositoryMock.Verify(r => r.TryUpdate(It.IsAny<UserReservation>()), Times.Never);
     }
 
     [Fact]

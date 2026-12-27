@@ -58,7 +58,7 @@ public class GuestReservationServiceTests
         Assert.False(success);
         Assert.Equal("No available tables for the requested date, time and number of guests.", errorMessage);
         Assert.Null(reservation);
-        _guestReservationRepositoryMock.Verify(r => r.Add(It.IsAny<GuestReservation>()), Times.Never);
+        _guestReservationRepositoryMock.Verify(r => r.TryAdd(It.IsAny<GuestReservation>()), Times.Never);
     }
 
     [Fact]
@@ -90,8 +90,9 @@ public class GuestReservationServiceTests
 
         GuestReservation? capturedReservation = null;
         _guestReservationRepositoryMock
-         .Setup(r => r.Add(It.IsAny<GuestReservation>()))
-            .Callback<GuestReservation>(r => capturedReservation = r);
+         .Setup(r => r.TryAdd(It.IsAny<GuestReservation>()))
+            .Callback<GuestReservation>(r => capturedReservation = r)
+            .Returns(true);
 
         // Act
         var (success, errorMessage, reservation) = await _service.CreateGuestReservationAsync(dto);
@@ -107,8 +108,34 @@ public class GuestReservationServiceTests
         Assert.Equal(table.Id, reservation.TableId);
         Assert.Equal(19, reservation.ReservationDate.Hour);
 
-        _guestReservationRepositoryMock.Verify(r => r.Add(It.IsAny<GuestReservation>()), Times.Once);
+        _guestReservationRepositoryMock.Verify(r => r.TryAdd(It.IsAny<GuestReservation>()), Times.Once);
         Assert.Same(capturedReservation, reservation);
+    }
+
+    [Fact]
+    public async Task CreateGuestReservationAsync_TableTakenMeanwhile_TriesNextTable()
+    {
+        // Arrange
+        var tables = new List<Table> { new() { Id = 1, Seats = 2 }, new() { Id = 2, Seats = 4 } };
+        _tableRepositoryMock.Setup(r => r.Tables()).Returns(tables.AsQueryable());
+        _guestReservationRepositoryMock
+            .Setup(r => r.TryAdd(It.IsAny<GuestReservation>()))
+            .Returns<GuestReservation>(r => r.TableId != 1);
+
+        // Act
+        var (success, _, reservation) = await _service.CreateGuestReservationAsync(new GuestReservationDto
+        {
+            FullName = "Test User",
+            Email = "test@example.com",
+            PhoneNumber = "1234567890",
+            NumberOfGuests = 2,
+            ReservationDate = DateTime.Today.AddDays(1),
+            ReservationHour = "19:00"
+        });
+
+        // Assert
+        Assert.True(success);
+        Assert.Equal(2, reservation!.TableId);
     }
 
     [Fact]

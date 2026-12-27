@@ -8,7 +8,7 @@ namespace restaurant_reservation.Services.Abstract
         List<GuestReservation> GetAllGuestReservations();
         GuestReservation? GetGuestReservationById(int id);
         Task<(bool Success, string? ErrorMessage, GuestReservation? Reservation)> CreateGuestReservationAsync(GuestReservationDto dto);
-        void UpdateGuestReservation(int id, GuestReservation guestReservation);
+        (bool Success, string? ErrorMessage) UpdateGuestReservation(int id, GuestReservation guestReservation);
         (bool Success, GuestReservation? Reservation) DeleteGuestReservation(int id);
         Task<bool> ToggleReservationStatusAsync(int id);
         Task<List<string>> GetAvailableHoursAsync(DateTime date);

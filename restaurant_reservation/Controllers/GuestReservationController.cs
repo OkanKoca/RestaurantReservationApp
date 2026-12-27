@@ -90,8 +90,8 @@ namespace restaurant_reservation.Controllers
 
             try
             {
-                _guestReservationService.UpdateGuestReservation(id, guestReservation);
-                return NoContent();
+                var (success, errorMessage) = _guestReservationService.UpdateGuestReservation(id, guestReservation);
+                return success ? NoContent() : BadRequest(errorMessage);
             }
             catch (KeyNotFoundException ex)
             {

@@ -388,6 +388,41 @@ namespace restaurant_reservation_api.Migrations
                     b.ToTable("Menus");
                 });
 
+            modelBuilder.Entity("restaurant_reservation.Models.ReservedSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("GuestReservationId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("TableId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UserReservationId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuestReservationId")
+                        .IsUnique();
+
+                    b.HasIndex("UserReservationId")
+                        .IsUnique();
+
+                    b.HasIndex("TableId", "StartsAt")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ReservedSlots_TableId_StartsAt");
+
+                    b.ToTable("ReservedSlots");
+                });
+
             modelBuilder.Entity("restaurant_reservation.Models.Table", b =>
                 {
                     b.Property<int>("Id")
@@ -536,6 +571,25 @@ namespace restaurant_reservation_api.Migrations
                     b.Navigation("Table");
                 });
 
+            modelBuilder.Entity("restaurant_reservation.Models.ReservedSlot", b =>
+                {
+                    b.HasOne("restaurant_reservation.Models.GuestReservation", null)
+                        .WithOne("Slot")
+                        .HasForeignKey("restaurant_reservation.Models.ReservedSlot", "GuestReservationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("restaurant_reservation.Models.Table", null)
+                        .WithMany("ReservedSlots")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("restaurant_reservation.Models.UserReservation", null)
+                        .WithOne("Slot")
+                        .HasForeignKey("restaurant_reservation.Models.ReservedSlot", "UserReservationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("restaurant_reservation.Models.UserReservation", b =>
                 {
                     b.HasOne("restaurant_reservation.Models.AppUser", "Customer")
@@ -558,6 +612,11 @@ namespace restaurant_reservation_api.Migrations
                     b.Navigation("Reservations");
                 });
 
+            modelBuilder.Entity("restaurant_reservation.Models.GuestReservation", b =>
+                {
+                    b.Navigation("Slot");
+                });
+
             modelBuilder.Entity("restaurant_reservation.Models.Menu", b =>
                 {
                     b.Navigation("Drinks");
@@ -569,7 +628,14 @@ namespace restaurant_reservation_api.Migrations
                 {
                     b.Navigation("GuestReservations");
 
+                    b.Navigation("ReservedSlots");
+
                     b.Navigation("UserReservations");
+                });
+
+            modelBuilder.Entity("restaurant_reservation.Models.UserReservation", b =>
+                {
+                    b.Navigation("Slot");
                 });
 #pragma warning restore 612, 618
         }

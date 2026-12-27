@@ -1,4 +1,6 @@
-﻿namespace restaurant_reservation.Models
+﻿using System.Text.Json.Serialization;
+
+namespace restaurant_reservation.Models
 {
     public class UserReservation
     {
@@ -11,6 +13,9 @@
         public required int NumberOfGuests { get; set; }
         public bool IsConfirmed { get; set; } = false;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        [JsonIgnore]
+        public ReservedSlot? Slot { get; set; }
     }
 
     public enum ReservationStatus

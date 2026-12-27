@@ -13,10 +13,22 @@ namespace restaurant_reservation.Data.Concrete
             _restaurantContext = restaurantContext;
         }
 
-        public void Add(UserReservation userReservation)
+        public bool TryAdd(UserReservation userReservation)
         {
+            userReservation.Slot = new ReservedSlot { TableId = userReservation.TableId, StartsAt = userReservation.ReservationDate };
             _restaurantContext.Reservations.Add(userReservation);
-            _restaurantContext.SaveChanges();
+
+            return _restaurantContext.TrySaveReservation();
+        }
+
+        public bool TryUpdate(UserReservation userReservation)
+        {
+            userReservation.Slot ??= new ReservedSlot();
+            userReservation.Slot.TableId = userReservation.TableId;
+            userReservation.Slot.StartsAt = userReservation.ReservationDate;
+            _restaurantContext.Reservations.Update(userReservation);
+
+            return _restaurantContext.TrySaveReservation();
         }
 
         public void Delete(int id)
@@ -32,7 +44,7 @@ namespace restaurant_reservation.Data.Concrete
 
         public UserReservation GetById(int id)
         {
-            var userReservation = _restaurantContext.Reservations.Include(c => c.Customer).Include(t=> t.Table).FirstOrDefault(t => t.Id == id);
+            var userReservation = _restaurantContext.Reservations.Include(c => c.Customer).Include(t=> t.Table).Include(r => r.Slot).FirstOrDefault(t => t.Id == id);
 
             if (userReservation == null)
             {

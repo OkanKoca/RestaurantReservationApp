@@ -24,19 +24,14 @@ namespace restaurant_reservation.Services.Concrete
                 : (null, startsAt);
         }
 
-        public static Table? FindSmallestFreeTable(IQueryable<Table> tables, DateTime startsAt, int numberOfGuests)
+        public static List<Table> FindFreeTables(IQueryable<Table> tables, DateTime startsAt, int numberOfGuests)
         {
             return tables
                 .Where(table => table.Seats >= numberOfGuests &&
-                    !table.GuestReservations!.Any(r =>
-                        r.ReservationDate.Date == startsAt.Date &&
-                        r.ReservationDate.Hour == startsAt.Hour) &&
-                    !table.UserReservations!.Any(r =>
-                        r.ReservationDate.Date == startsAt.Date &&
-                        r.ReservationDate.Hour == startsAt.Hour))
+                    !table.ReservedSlots.Any(slot => slot.StartsAt == startsAt))
                 .OrderBy(table => table.Seats)
                 .ThenBy(table => table.Id)
-                .FirstOrDefault();
+                .ToList();
         }
     }
 }

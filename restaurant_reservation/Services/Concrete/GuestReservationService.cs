@@ -5,6 +5,7 @@ using restaurant_reservation.Models;
 using restaurant_reservation.Services.Abstract;
 using restaurant_reservation_api.Messaging;
 using restaurant_reservation_api.Models;
+using System.Globalization;
 
 namespace restaurant_reservation.Services.Concrete
 {
@@ -56,25 +57,25 @@ namespace restaurant_reservation.Services.Concrete
                 return (false, error, null);
             }
 
-            var table = ReservationRules.FindSmallestFreeTable(_tableRepository.Tables(), startsAt, dto.NumberOfGuests);
-            if (table == null)
+            // Another request can take a table after this query, then the next one is tried.
+            var guestReservation = ReservationRules.FindFreeTables(_tableRepository.Tables(), startsAt, dto.NumberOfGuests)
+                .Select(table => new GuestReservation
+                {
+                    FullName = dto.FullName,
+                    Email = dto.Email,
+                    PhoneNumber = dto.PhoneNumber,
+                    NumberOfGuests = dto.NumberOfGuests,
+                    ReservationDate = startsAt,
+                    TableId = table.Id,
+                    Table = table,
+                    CreatedAt = DateTime.UtcNow
+                })
+                .FirstOrDefault(_guestReservationRepository.TryAdd);
+
+            if (guestReservation == null)
             {
                 return (false, "No available tables for the requested date, time and number of guests.", null);
             }
-
-            var guestReservation = new GuestReservation
-            {
-                FullName = dto.FullName,
-                Email = dto.Email,
-                PhoneNumber = dto.PhoneNumber,
-                NumberOfGuests = dto.NumberOfGuests,
-                ReservationDate = startsAt,
-                TableId = table.Id,
-                Table = table,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _guestReservationRepository.Add(guestReservation);
 
             // RabbitMQ ile email bildirimi gönder
             var emailMessage = new EmailMessage
@@ -87,7 +88,7 @@ namespace restaurant_reservation.Services.Concrete
                     $"Tarih: {startsAt:dd.MM.yyyy}\n" +
                     $"Saat: {startsAt:HH:mm}\n" +
                     $"Kiþi Sayýsý: {dto.NumberOfGuests}\n" +
-                    $"Masa No: {table.Id}\n\n" +
+                    $"Masa No: {guestReservation.TableId}\n\n" +
                     $"Bizi tercih ettiðiniz için teþekkür ederiz!"
             };
             await _rabbitMQPublisher.PublishEmailAsync(emailMessage);
@@ -95,7 +96,7 @@ namespace restaurant_reservation.Services.Concrete
             return (true, null, guestReservation);
         }
 
-        public void UpdateGuestReservation(int id, GuestReservation guestReservation)
+        public (bool Success, string? ErrorMessage) UpdateGuestReservation(int id, GuestReservation guestReservation)
         {
             var existingReservation = _guestReservationRepository.GetById(id);
             if (existingReservation == null)
@@ -103,18 +104,33 @@ namespace restaurant_reservation.Services.Concrete
                 throw new KeyNotFoundException($"Guest reservation with ID {id} not found.");
             }
 
+            var (error, startsAt) = ReservationRules.Validate(
+                guestReservation.ReservationDate,
+                guestReservation.ReservationDate.ToString("HH:mm", CultureInfo.InvariantCulture),
+                guestReservation.NumberOfGuests);
+            if (error != null)
+            {
+                return (false, error);
+            }
+
+            var table = _tableRepository.GetById(guestReservation.TableId);
+            if (table.Seats < guestReservation.NumberOfGuests)
+            {
+                return (false, "The table does not have enough seats.");
+            }
+
             existingReservation.FullName = guestReservation.FullName;
             existingReservation.Email = guestReservation.Email;
             existingReservation.PhoneNumber = guestReservation.PhoneNumber;
             existingReservation.NumberOfGuests = guestReservation.NumberOfGuests;
-            existingReservation.ReservationDate = DateTime.SpecifyKind(guestReservation.ReservationDate, DateTimeKind.Unspecified);
-            existingReservation.Table = _tableRepository.GetById(guestReservation.TableId);
+            existingReservation.ReservationDate = startsAt;
+            existingReservation.TableId = table.Id;
+            existingReservation.Table = table;
             existingReservation.Status = ReservationStatus.Confirmed.ToString();
 
-            existingReservation.Table?.GuestReservations.Remove(existingReservation);
-            existingReservation.Table?.GuestReservations.Add(existingReservation);
-
-            _guestReservationRepository.Update(existingReservation);
+            return _guestReservationRepository.TryUpdate(existingReservation)
+                ? (true, null)
+                : (false, "The table is already reserved at that hour.");
         }
 
         public (bool Success, GuestReservation? Reservation) DeleteGuestReservation(int id)

@@ -35,7 +35,7 @@ public class ReservationRulesTests
     [InlineData(3, 3)]
     [InlineData(5, 1)]
     [InlineData(7, null)]
-    public void FindSmallestFreeTable_PicksSmallestTableThatFits(int numberOfGuests, int? expectedTableId)
+    public void FindFreeTables_ReturnsSmallestTableThatFitsFirst(int numberOfGuests, int? expectedTableId)
     {
         var tables = new List<Table>
         {
@@ -44,27 +44,22 @@ public class ReservationRulesTests
             new() { Id = 3, Seats = 4 }
         }.AsQueryable();
 
-        var table = ReservationRules.FindSmallestFreeTable(tables, Tomorrow.AddHours(19), numberOfGuests);
+        var freeTables = ReservationRules.FindFreeTables(tables, Tomorrow.AddHours(19), numberOfGuests);
 
-        Assert.Equal(expectedTableId, table?.Id);
+        Assert.Equal(expectedTableId, freeTables.FirstOrDefault()?.Id);
     }
 
     [Fact]
-    public void FindSmallestFreeTable_SkipsTablesTakenByMembersOrGuests()
+    public void FindFreeTables_SkipsTablesReservedAtThatHour()
     {
         var startsAt = Tomorrow.AddHours(19);
         var tables = new List<Table>
         {
-            new() { Id = 1, Seats = 2, UserReservations = [new() { ReservationDate = startsAt, NumberOfGuests = 2 }] },
-            new()
-            {
-                Id = 2,
-                Seats = 2,
-                GuestReservations = [new() { FullName = "A", Email = "a@example.com", PhoneNumber = "1", ReservationDate = startsAt }]
-            },
+            new() { Id = 1, Seats = 2, ReservedSlots = [new() { StartsAt = startsAt }] },
+            new() { Id = 2, Seats = 2, ReservedSlots = [new() { StartsAt = startsAt.AddHours(1) }] },
             new() { Id = 3, Seats = 4 }
         }.AsQueryable();
 
-        Assert.Equal(3, ReservationRules.FindSmallestFreeTable(tables, startsAt, 2)?.Id);
+        Assert.Equal([2, 3], ReservationRules.FindFreeTables(tables, startsAt, 2).Select(t => t.Id));
     }
 }

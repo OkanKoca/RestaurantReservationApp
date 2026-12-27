@@ -1,4 +1,6 @@
-﻿namespace restaurant_reservation.Models
+﻿using System.Text.Json.Serialization;
+
+namespace restaurant_reservation.Models
 {
     public class GuestReservation
     {
@@ -12,5 +14,8 @@
         public Table? Table { get; set; }
         public DateTime ReservationDate { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        [JsonIgnore]
+        public ReservedSlot? Slot { get; set; }
     }
 }

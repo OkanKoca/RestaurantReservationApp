@@ -101,8 +101,8 @@ namespace restaurant_reservation.Controllers
 
             try
             {
-                _userReservationService.UpdateUserReservation(id, userReservationDto);
-                return NoContent();
+                var (success, errorMessage) = _userReservationService.UpdateUserReservation(id, userReservationDto);
+                return success ? NoContent() : BadRequest(errorMessage);
             }
             catch (KeyNotFoundException ex)
             {

@@ -69,26 +69,26 @@ namespace restaurant_reservation.Services.Concrete
                 return (false, error, null);
             }
 
-            var table = ReservationRules.FindSmallestFreeTable(_tableRepository.Tables(), startsAt, dto.NumberOfGuests);
-            if (table == null)
-            {
-                return (false, "No available tables for the requested date, time and number of guests.", null);
-            }
-
             var customer = await _userManager.FindByIdAsync(customerId.ToString())
                 ?? throw new KeyNotFoundException($"User with ID {customerId} not found.");
 
-            var userReservation = new UserReservation
-            {
-                Customer = customer,
-                NumberOfGuests = dto.NumberOfGuests,
-                ReservationDate = startsAt,
-                TableId = table.Id,
-                Table = table,
-                CreatedAt = DateTime.UtcNow,
-            };
+            // Another request can take a table after this query, then the next one is tried.
+            var userReservation = ReservationRules.FindFreeTables(_tableRepository.Tables(), startsAt, dto.NumberOfGuests)
+                .Select(table => new UserReservation
+                {
+                    Customer = customer,
+                    NumberOfGuests = dto.NumberOfGuests,
+                    ReservationDate = startsAt,
+                    TableId = table.Id,
+                    Table = table,
+                    CreatedAt = DateTime.UtcNow,
+                })
+                .FirstOrDefault(_userReservationRepository.TryAdd);
 
-            _userReservationRepository.Add(userReservation);
+            if (userReservation == null)
+            {
+                return (false, "No available tables for the requested date, time and number of guests.", null);
+            }
 
             // RabbitMQ ile email bildirimi gönder
             if (customer.Email != null)
@@ -102,7 +102,7 @@ namespace restaurant_reservation.Services.Concrete
                            $"Tarih: {startsAt:dd.MM.yyyy}\n" +
                            $"Saat: {startsAt:HH:mm}\n" +
                            $"Kiþi Sayýsý: {dto.NumberOfGuests}\n" +
-                           $"Masa No: {table.Id}\n\n" +
+                           $"Masa No: {userReservation.TableId}\n\n" +
                            $"Bizi tercih ettiðiniz için teþekkür ederiz!"
                 };
                 await _rabbitMQPublisher.PublishEmailAsync(emailMessage);
@@ -111,7 +111,7 @@ namespace restaurant_reservation.Services.Concrete
             return (true, null, userReservation);
         }
 
-        public void UpdateUserReservation(int id, UserReservationDto dto)
+        public (bool Success, string? ErrorMessage) UpdateUserReservation(int id, UserReservationDto dto)
         {
             var existingReservation = _userReservationRepository.GetById(id);
             if (existingReservation == null)
@@ -119,19 +119,24 @@ namespace restaurant_reservation.Services.Concrete
                 throw new KeyNotFoundException($"User reservation with ID {id} not found.");
             }
 
+            var (error, startsAt) = ReservationRules.Validate(dto.ReservationDate, dto.ReservationHour, dto.NumberOfGuests);
+            if (error != null)
+            {
+                return (false, error);
+            }
+
+            if (existingReservation.Table!.Seats < dto.NumberOfGuests)
+            {
+                return (false, "The table does not have enough seats.");
+            }
+
             existingReservation.NumberOfGuests = dto.NumberOfGuests;
-            existingReservation.ReservationDate = dto.ReservationDate;
-            existingReservation.ReservationDate = new DateTime(
-                existingReservation.ReservationDate.Year,
-                existingReservation.ReservationDate.Month,
-                existingReservation.ReservationDate.Day,
-                int.Parse(dto.ReservationHour!.Split(':')[0]), 0, 0);
+            existingReservation.ReservationDate = startsAt;
             existingReservation.Status = dto.Status;
 
-            existingReservation.Table!.UserReservations.Remove(existingReservation);
-            existingReservation.Table.UserReservations.Add(existingReservation);
-
-            _userReservationRepository.Update(existingReservation);
+            return _userReservationRepository.TryUpdate(existingReservation)
+                ? (true, null)
+                : (false, "The table is already reserved at that hour.");
         }
 
         public async Task<bool> ToggleReservationStatusAsync(int id)
