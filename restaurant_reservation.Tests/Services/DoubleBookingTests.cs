@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +29,6 @@ public sealed class DoubleBookingTests(PostgresFixture postgres) : IAsyncLifetim
         services.AddLogging();
         services.AddDbContext<RestaurantContext>(options => options.UseNpgsql(connectionString));
         services.AddIdentityCore<AppUser>().AddRoles<AppRole>().AddEntityFrameworkStores<RestaurantContext>();
-        services.AddSingleton(Mock.Of<IMapper>());
         services.AddSingleton(Mock.Of<IRabbitMQPublisher>());
         services.AddScoped<ITableRepository, TableRepository>();
         services.AddScoped<IUserReservationRepository, UserReservationRepository>();

@@ -10,7 +10,6 @@ using restaurant_reservation.Services.Abstract;
 using restaurant_reservation.Services.Concrete;
 using restaurant_reservation_api.Data;
 using restaurant_reservation_api.Hubs;
-using restaurant_reservation_api.Mapping;
 using restaurant_reservation_api.Messaging;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -22,7 +21,6 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Restaurant")));
 
 builder.Services.AddSignalR();
-builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
 var redisConnection = builder.Configuration.GetConnectionString("Redis");
 if (string.IsNullOrEmpty(redisConnection))

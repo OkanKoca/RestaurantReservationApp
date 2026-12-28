@@ -1,6 +1,6 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using restaurant_reservation.Models;
+using restaurant_reservation_system.Mapping;
 using restaurant_reservation_system.Models.Dto;
 using restaurant_reservation_system.Models.ViewModel;
 using System.Net.Http.Headers;
@@ -10,9 +10,8 @@ namespace restaurant_reservation_system.Controllers
     public class UserReservationController : Controller
     {
         private readonly HttpClient client;
-        private readonly IMapper _mapper;
 
-        public UserReservationController(IConfiguration config, IMapper mapper)
+        public UserReservationController(IConfiguration config)
         {
             var baseUrl = config["ApiSettings:BaseUrl"];
 
@@ -20,7 +19,6 @@ namespace restaurant_reservation_system.Controllers
             {
                 BaseAddress = new Uri(baseUrl)
             };
-            _mapper = mapper;
         }
 
         public async Task<IActionResult> Create()
@@ -66,7 +64,12 @@ namespace restaurant_reservation_system.Controllers
                 return RedirectToAction("Login", "Users");
             }
 
-            var reservationDto = _mapper.Map<UserReservationDto>(model);
+            var reservationDto = new UserReservationDto
+            {
+                ReservationDate = model.ReservationDate,
+                ReservationHour = model.ReservationHour,
+                NumberOfGuests = model.NumberOfGuests
+            };
 
             client.DefaultRequestHeaders.Authorization = 
                 new AuthenticationHeaderValue("Bearer", HttpContext.Session.GetString("token"));
@@ -117,7 +120,7 @@ namespace restaurant_reservation_system.Controllers
             if (response.IsSuccessStatusCode)
             {
                 var customerDetails = await response.Content.ReadFromJsonAsync<MyReservationsDto>();
-                var reservations = _mapper.Map<List<MyReservationsViewModel>>(customerDetails.Reservations);
+                var reservations = customerDetails.Reservations.Select(reservation => reservation.ToViewModel()).ToList();
 
                 return View(reservations);
             }

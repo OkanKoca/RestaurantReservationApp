@@ -1,11 +1,9 @@
-using AutoMapper;
 using Microsoft.Extensions.Caching.Distributed;
 using Moq;
 using restaurant_reservation.Data.Abstract;
 using restaurant_reservation.Dto;
 using restaurant_reservation.Models;
 using restaurant_reservation.Services.Concrete;
-using restaurant_reservation_api.Dto;
 
 namespace restaurant_reservation.Tests.Services;
 
@@ -15,7 +13,6 @@ public class MenuServiceTests
     private readonly Mock<IDrinkRepository> _drinkRepositoryMock;
     private readonly Mock<IFoodRepository> _foodRepositoryMock;
     private readonly Mock<IDistributedCache> _cacheMock;
-    private readonly Mock<IMapper> _mapperMock;
     private readonly MenuService _service;
 
     public MenuServiceTests()
@@ -24,14 +21,12 @@ public class MenuServiceTests
         _drinkRepositoryMock = new Mock<IDrinkRepository>();
         _foodRepositoryMock = new Mock<IFoodRepository>();
         _cacheMock = new Mock<IDistributedCache>();
-        _mapperMock = new Mock<IMapper>();
 
         _service = new MenuService(
         _menuRepositoryMock.Object,
         _drinkRepositoryMock.Object,
         _foodRepositoryMock.Object,
-        _cacheMock.Object,
-        _mapperMock.Object);
+        _cacheMock.Object);
     }
 
     [Fact]
@@ -166,10 +161,8 @@ public class MenuServiceTests
  };
 
         var menu = new Menu { Id = 1, Name = "Drinks", Drinks = drinks };
-        var drinkDtos = new List<DrinkDto> { new DrinkDto { Id = 1, Name = "Coffee" } };
 
         _menuRepositoryMock.Setup(r => r.GetById(1)).Returns(menu);
-        _mapperMock.Setup(m => m.Map<List<DrinkDto>>(drinks)).Returns(drinkDtos);
 
         // Act
         var result = _service.GetMenuDrinks(1);
@@ -199,10 +192,8 @@ public class MenuServiceTests
  };
 
         var menu = new Menu { Id = 1, Name = "Mains", Foods = foods };
-        var foodDtos = new List<FoodDto> { new FoodDto { Id = 1, Name = "Pasta" } };
 
         _menuRepositoryMock.Setup(r => r.GetById(1)).Returns(menu);
-        _mapperMock.Setup(m => m.Map<List<FoodDto>>(foods)).Returns(foodDtos);
 
         // Act
         var result = _service.GetMenuFoods(1);

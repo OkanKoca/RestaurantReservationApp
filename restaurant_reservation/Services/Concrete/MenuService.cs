@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using restaurant_reservation.Data.Abstract;
@@ -6,6 +5,7 @@ using restaurant_reservation.Dto;
 using restaurant_reservation.Models;
 using restaurant_reservation.Services.Abstract;
 using restaurant_reservation_api.Dto;
+using restaurant_reservation_api.Mapping;
 using System.Text.Json;
 
 namespace restaurant_reservation.Services.Concrete
@@ -16,7 +16,6 @@ namespace restaurant_reservation.Services.Concrete
         private readonly IDrinkRepository _drinkRepository;
         private readonly IFoodRepository _foodRepository;
         private readonly IDistributedCache _distributedCache;
-        private readonly IMapper _mapper;
 
         private const string MenuCacheKey = "menu_list";
 
@@ -24,14 +23,12 @@ namespace restaurant_reservation.Services.Concrete
             IMenuRepository menuRepository,
             IDrinkRepository drinkRepository,
             IFoodRepository foodRepository,
-            IDistributedCache distributedCache,
-            IMapper mapper)
+            IDistributedCache distributedCache)
         {
             _menuRepository = menuRepository;
             _drinkRepository = drinkRepository;
             _foodRepository = foodRepository;
             _distributedCache = distributedCache;
-            _mapper = mapper;
         }
 
         public async Task<List<MenuDto>> GetAllMenusAsync()
@@ -77,7 +74,7 @@ namespace restaurant_reservation.Services.Concrete
                 return new List<DrinkDto>();
             }
 
-            return _mapper.Map<List<DrinkDto>>(menu.Drinks);
+            return menu.Drinks.Select(drink => drink.ToDto()).ToList();
         }
 
         public List<FoodDto> GetMenuFoods(int id)
@@ -88,7 +85,7 @@ namespace restaurant_reservation.Services.Concrete
                 return new List<FoodDto>();
             }
 
-            return _mapper.Map<List<FoodDto>>(menu.Foods);
+            return menu.Foods.Select(food => food.ToDto()).ToList();
         }
 
         public async Task<Menu> CreateMenuAsync(MenuDto menuDto)

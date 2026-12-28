@@ -1,10 +1,8 @@
-using AutoMapper;
 using Moq;
 using restaurant_reservation.Data.Abstract;
 using restaurant_reservation.Dto;
 using restaurant_reservation.Models;
 using restaurant_reservation.Services.Concrete;
-using restaurant_reservation_api.Dto;
 using restaurant_reservation_api.Models;
 
 namespace restaurant_reservation.Tests.Services;
@@ -12,15 +10,13 @@ namespace restaurant_reservation.Tests.Services;
 public class TableServiceTests
 {
     private readonly Mock<ITableRepository> _tableRepositoryMock;
-    private readonly Mock<IMapper> _mapperMock;
     private readonly TableService _service;
 
     public TableServiceTests()
     {
         _tableRepositoryMock = new Mock<ITableRepository>();
-        _mapperMock = new Mock<IMapper>();
 
-        _service = new TableService(_tableRepositoryMock.Object, _mapperMock.Object);
+        _service = new TableService(_tableRepositoryMock.Object);
     }
 
     [Fact]
@@ -33,16 +29,7 @@ public class TableServiceTests
             new() { Id = 2, Number = 2, Seats = 6 }
         };
 
-        var tableDtos = new List<TableDto>
-        {
-            new() { Id = 1, Number = 1, Seats = 4 },
-            new() { Id = 2, Number = 2, Seats = 6 }
-        };
-
         _tableRepositoryMock.Setup(r => r.Tables()).Returns(tables.AsQueryable());
-        _mapperMock
-            .Setup(m => m.Map<List<TableDto>>(It.IsAny<List<Table>>()))
-            .Returns(tableDtos);
 
         // Act
         var result = _service.GetAllTables();
@@ -50,7 +37,7 @@ public class TableServiceTests
         // Assert
         Assert.NotNull(result);
         Assert.Equal(2, result.Count);
-        Assert.Equal(tableDtos, result);
+        Assert.Equal([(1, 1, 4), (2, 2, 6)], result.Select(t => (t.Id, t.Number, t.Seats)));
     }
 
     [Fact]
@@ -58,12 +45,8 @@ public class TableServiceTests
     {
         // Arrange
         var tables = new List<Table>();
-        var tableDtos = new List<TableDto>();
 
         _tableRepositoryMock.Setup(r => r.Tables()).Returns(tables.AsQueryable());
-        _mapperMock
-            .Setup(m => m.Map<List<TableDto>>(It.IsAny<List<Table>>()))
-            .Returns(tableDtos);
 
         // Act
         var result = _service.GetAllTables();
@@ -106,20 +89,15 @@ public class TableServiceTests
     {
         // Arrange
         var tableDto = new TableDto { Number = 10, Seats = 4 };
-        var table = new Table { Id = 1, Number = 10, Seats = 4 };
-
-        _mapperMock
-            .Setup(m => m.Map<Table>(tableDto))
-            .Returns(table);
 
         // Act
         var result = _service.CreateTable(tableDto);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(table.Number, result.Number);
-        Assert.Equal(table.Seats, result.Seats);
-        _tableRepositoryMock.Verify(r => r.Add(table), Times.Once);
+        Assert.Equal(tableDto.Number, result.Number);
+        Assert.Equal(tableDto.Seats, result.Seats);
+        _tableRepositoryMock.Verify(r => r.Add(result), Times.Once);
     }
 
     [Fact]
@@ -148,13 +126,6 @@ public class TableServiceTests
             .Setup(r => r.GetById(existing.Id))
             .Returns(existing);
 
-        _mapperMock
-            .Setup(m => m.Map(tableDto, existing))
-            .Callback<TableDto, Table>((dto, table) =>
-            {
-                table.Number = dto.Number;
-                table.Seats = dto.Seats;
-            });
 
         // Act
         _service.UpdateTable(existing.Id, tableDto);
@@ -320,27 +291,14 @@ public class TableServiceTests
             }
         };
 
-        var expectedDtos = new List<UserReservationDto>
-        {
-            new()
-            {
-                Id = 1,
-                ReservationDate = today.AddHours(12),
-                NumberOfGuests = 2
-            }
-        };
-
         _tableRepositoryMock.Setup(r => r.GetById(table.Id)).Returns(table);
-        _mapperMock
-            .Setup(m => m.Map<List<UserReservationDto>>(It.IsAny<List<UserReservation>>()))
-            .Returns(expectedDtos);
 
         // Act
         var result = _service.GetTableUserReservations(table.Id, today);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Single(result);
+        Assert.Equal(1, Assert.Single(result).Id);
     }
 
     [Fact]
@@ -385,29 +343,13 @@ public class TableServiceTests
             }
         };
 
-        var expectedDtos = new List<AdminGuestReservationTableDto>
-        {
-            new()
-            {
-                Id = 1,
-                ReservationDate = today.AddHours(12),
-                FullName = "Test User",
-                Email = "test@test.com",
-                PhoneNumber = "123",
-                NumberOfGuests = 2
-            }
-        };
-
         _tableRepositoryMock.Setup(r => r.GetById(table.Id)).Returns(table);
-        _mapperMock
-            .Setup(m => m.Map<List<AdminGuestReservationTableDto>>(It.IsAny<List<GuestReservation>>()))
-            .Returns(expectedDtos);
 
         // Act
         var result = _service.GetTableGuestReservations(table.Id, today);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Single(result);
+        Assert.Equal(1, Assert.Single(result).Id);
     }
 }

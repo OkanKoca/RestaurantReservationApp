@@ -1,7 +1,7 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using restaurant_reservation.Models;
+using restaurant_reservation_system.Mapping;
 using restaurant_reservation_system.Models.Dto;
 using restaurant_reservation_system.Models.ViewModel;
 
@@ -10,9 +10,8 @@ namespace restaurant_reservation_system.Controllers
     public class AdminController : Controller
     {
         private readonly HttpClient client;
-        private readonly IMapper _mapper;
 
-        public AdminController(IConfiguration config, IMapper mapper)
+        public AdminController(IConfiguration config)
         {
             var baseUrl = config["ApiSettings:BaseUrl"];
 
@@ -20,7 +19,6 @@ namespace restaurant_reservation_system.Controllers
             {
                 BaseAddress = new Uri(baseUrl)
             };
-            _mapper = mapper;
         }
 
         public async Task<IActionResult> Index()
@@ -95,7 +93,7 @@ namespace restaurant_reservation_system.Controllers
 
                 if (uReservations != null)
                 {
-                    reservationsViewModel.UserReservations = _mapper.Map<List<UserReservationViewModel>>(uReservations);
+                    reservationsViewModel.UserReservations = uReservations.Select(reservation => reservation.ToViewModel()).ToList();
                 }
             }
             else
@@ -108,7 +106,7 @@ namespace restaurant_reservation_system.Controllers
                 var gReservations = await gReservationResponse.Content.ReadFromJsonAsync<List<AdminGuestReservationDto>>();
                 if (gReservations != null)
                 {
-                    reservationsViewModel.GuestReservations = _mapper.Map<List<AdminGuestReservationViewModel>>(gReservations);
+                    reservationsViewModel.GuestReservations = gReservations.Select(reservation => reservation.ToViewModel()).ToList();
                 }
             }
             else

@@ -1,9 +1,9 @@
-using AutoMapper;
 using restaurant_reservation.Data.Abstract;
 using restaurant_reservation.Dto;
 using restaurant_reservation.Models;
 using restaurant_reservation.Services.Abstract;
 using restaurant_reservation_api.Dto;
+using restaurant_reservation_api.Mapping;
 using restaurant_reservation_api.Models;
 
 namespace restaurant_reservation.Services.Concrete
@@ -11,18 +11,15 @@ namespace restaurant_reservation.Services.Concrete
     public class TableService : ITableService
     {
         private readonly ITableRepository _tableRepository;
-        private readonly IMapper _mapper;
 
-        public TableService(ITableRepository tableRepository, IMapper mapper)
+        public TableService(ITableRepository tableRepository)
         {
             _tableRepository = tableRepository;
-            _mapper = mapper;
         }
 
         public List<TableDto> GetAllTables()
         {
-            var tables = _tableRepository.Tables().ToList();
-            return _mapper.Map<List<TableDto>>(tables);
+            return _tableRepository.Tables().AsEnumerable().Select(table => table.ToDto()).ToList();
         }
 
         public Table? GetTableById(int id)
@@ -45,7 +42,7 @@ namespace restaurant_reservation.Services.Concrete
                 query = query.Where(r => r.ReservationDate.Date == d);
             }
 
-            return _mapper.Map<List<UserReservationDto>>(query.ToList());
+            return query.Select(reservation => reservation.ToDto()).ToList();
         }
 
         public List<AdminGuestReservationTableDto> GetTableGuestReservations(int id, DateTime? dateTime)
@@ -63,7 +60,7 @@ namespace restaurant_reservation.Services.Concrete
                 query = query.Where(g => g.ReservationDate.Date == d);
             }
 
-            return _mapper.Map<List<AdminGuestReservationTableDto>>(query.ToList());
+            return query.Select(reservation => reservation.ToAdminDto()).ToList();
         }
 
         public double GetTableOccupancy(int id, DateTime dateTime)
@@ -90,7 +87,8 @@ namespace restaurant_reservation.Services.Concrete
 
         public Table CreateTable(TableDto tableDto)
         {
-            var table = _mapper.Map<Table>(tableDto);
+            var table = new Table();
+            tableDto.CopyTo(table);
             _tableRepository.Add(table);
             return table;
         }
@@ -103,7 +101,7 @@ namespace restaurant_reservation.Services.Concrete
                 throw new KeyNotFoundException($"Table with ID {id} not found.");
             }
 
-            _mapper.Map(tableDto, table);
+            tableDto.CopyTo(table);
             _tableRepository.Update(table);
         }
 

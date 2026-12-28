@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Moq;
 using restaurant_reservation.Data.Abstract;
 using restaurant_reservation.Dto;
@@ -14,7 +13,6 @@ public class UserReservationServiceTests
     private readonly Mock<IUserReservationRepository> _userReservationRepositoryMock;
     private readonly Mock<ITableRepository> _tableRepositoryMock;
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IMapper> _mapperMock;
     private readonly Mock<IRabbitMQPublisher> _rabbitMQPublisherMock;
     private readonly UserReservationService _service;
 
@@ -22,7 +20,6 @@ public class UserReservationServiceTests
     {
         _userReservationRepositoryMock = new Mock<IUserReservationRepository>();
         _tableRepositoryMock = new Mock<ITableRepository>();
-        _mapperMock = new Mock<IMapper>();
         _rabbitMQPublisherMock = new Mock<IRabbitMQPublisher>();
 
         var store = new Mock<IUserStore<AppUser>>();
@@ -33,7 +30,6 @@ public class UserReservationServiceTests
             _userReservationRepositoryMock.Object,
             _tableRepositoryMock.Object,
             _userManagerMock.Object,
-            _mapperMock.Object,
             _rabbitMQPublisherMock.Object);
     }
 

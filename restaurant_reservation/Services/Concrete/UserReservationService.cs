@@ -1,4 +1,3 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using restaurant_reservation.Data.Abstract;
@@ -6,6 +5,7 @@ using restaurant_reservation.Dto;
 using restaurant_reservation.Models;
 using restaurant_reservation.Services.Abstract;
 using restaurant_reservation_api.Dto;
+using restaurant_reservation_api.Mapping;
 using restaurant_reservation_api.Messaging;
 
 namespace restaurant_reservation.Services.Concrete
@@ -15,20 +15,17 @@ namespace restaurant_reservation.Services.Concrete
         private readonly IUserReservationRepository _userReservationRepository;
         private readonly ITableRepository _tableRepository;
         private readonly UserManager<AppUser> _userManager;
-        private readonly IMapper _mapper;
         private readonly IRabbitMQPublisher _rabbitMQPublisher;
 
         public UserReservationService(
             IUserReservationRepository userReservationRepository,
             ITableRepository tableRepository,
             UserManager<AppUser> userManager,
-            IMapper mapper,
             IRabbitMQPublisher rabbitMQPublisher)
         {
             _userReservationRepository = userReservationRepository;
             _tableRepository = tableRepository;
             _userManager = userManager;
-            _mapper = mapper;
             _rabbitMQPublisher = rabbitMQPublisher;
         }
 
@@ -49,8 +46,7 @@ namespace restaurant_reservation.Services.Concrete
                     _userReservationRepository.Update(reservation);
                 }
 
-                var reservationDto = _mapper.Map<AdminUserReservationDto>(reservation);
-                userReservations.Add(reservationDto);
+                userReservations.Add(reservation.ToAdminDto());
             }
 
             return userReservations;
@@ -202,7 +198,7 @@ namespace restaurant_reservation.Services.Concrete
                 .Include(r => r.Table)
                 .ToListAsync();
 
-            return _mapper.Map<List<UserReservationDto>>(reservationsDb);
+            return reservationsDb.Select(reservation => reservation.ToDto()).ToList();
         }
 
         public async Task<(bool Success, UserReservation? Reservation)> CancelUserReservationAsync(int reservationId, int userId)
