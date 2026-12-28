@@ -1,26 +1,21 @@
 # Restaurant Reservation Application 🍽️
 
-A modern **restaurant reservation system** built with **ASP.NET Core 8 Web API**, **ASP.NET Core 8 MVC**  and **Entity Framework Core 9**.
+A **restaurant reservation system** built with **ASP.NET Core 10 Web API**, **ASP.NET Core 10 MVC** and **Entity Framework Core 10**.
 
-The application covers the full flow:
-
-- Guest can book a table without an account
-- Registered users can manage their own reservations
+- Guests can book a table without an account
+- Registered users can see and cancel their own reservations
 - Admins manage tables, menus, users and reservations
-- Plus **real-time notifications (SignalR)**, **caching (Redis)** and **async messaging (RabbitMQ)** integrations to mimic a production-ready system.
+- Admins and members get real-time notifications
 
----
-
-## Overview
-
-This project is designed as a **full-stack .NET reservation system** that you can show in interviews as a realistic example of:
-
-- Authentication & authorization (Identity + roles + JWT)
-- CRUD operations with a relational data model (EF Core)
-- Admin vs user vs guest flows
-- Real-time communication (SignalR)
-- Caching with Redis
-- Asynchronous processing with RabbitMQ
+```mermaid
+flowchart LR
+    Browser --> Web[MVC app]
+    Web -->|HTTP + JWT| Api[Web API]
+    Api -->|SignalR| Browser
+    Api --> Db[(PostgreSQL)]
+    Api --> Cache[(Redis or memory)]
+    Api --> Queue[RabbitMQ] --> Consumer[Email consumer]
+```
 
 ---
 
@@ -28,100 +23,50 @@ This project is designed as a **full-stack .NET reservation system** that you ca
 
 ### User Management 👤
 
-- User registration & login via **ASP.NET Core Identity**
-- Role-based authorization:
-  - `Admin`
-  - `Customer` / normal user
-- **JWT authentication** support for API / future integrations:
-  - Token generation on login
-  - Token validation for protected endpoints
+- Registration and login with **ASP.NET Core Identity**
+- Two roles: `Admin` and `Customer`
+- The API issues a **JWT** on login. The MVC app keeps it in the server session, so it never reaches the browser.
 
 ---
 
 ### Reservation System 📅
 
-- Table booking for **registered users**
-- **Guest reservations** without creating an account
-- Reservation lifecycle:
-  - `Pending`
-  - `Confirmed`
-  - `Outdated` (automatically set when reservation time is in the past)
-- Table availability checks to prevent conflicting bookings
-- Users can:
-  - See all their reservations (past + upcoming)
-  - Cancel upcoming reservations before the reservation date
+- Booking for registered users and for guests
+- A reservation is `Pending`, `Confirmed` or `Outdated` (set once its time has passed)
+- The API picks the smallest free table that fits the party and checks the date, hour and number of guests
+- **No double booking:** each reservation takes a row in `ReservedSlots`, which has a unique index on table and hour. When two requests want the same table at the same moment, the database accepts one and the other tries the next free table. Tests send concurrent requests to a real PostgreSQL to check this.
 
 ---
 
 ### Admin Panel 🔧
 
-- Central dashboard with key metrics:
-  - Total reservations
-  - Upcoming reservations
-  - Outdated / pending reservations
-- Reservation management:
-  - Confirm / reject / delete reservations
-  - Filter reservations by status (Pending, Confirmed, Outdated, etc.)
-- User management:
-  - List all users
-  - Grant / revoke admin role
-  - Delete user accounts
-- All admin pages protected by **role-based authorization**
+- Dashboard with today's reservations, pending and confirmed reservations, and the number of users
+- Confirm reservations, take a confirmation back, delete them, and filter them by status
+- List and delete users, grant and revoke the admin role
+- Manage tables, menus, foods and drinks
+- The API checks the admin role on every admin endpoint
 
 ---
 
 ### Real-time Notifications (SignalR)
 
-The application integrates **SignalR** to push real-time updates without page refresh:
-
-- When a new reservation is created:
-  - Admin dashboard can receive **instant notifications**
-- When an admin changes a reservation’s status (e.g. Pending → Confirmed):
-  - The relevant user can be **notified in real time**
-- SignalR hubs are used to:
-  - Separate admin and user channels
-  - Broadcast events like *reservation created* / *status changed*
-
-This demonstrates how to add **real-time capabilities** on top of a classical Razor Pages app.
+- Admins see new and cancelled reservations without refreshing the page
+- Members are notified when an admin changes the status of their reservation, and only the owner gets the message
+- Both hubs require a login. The browser connects with a one-minute token that works only for notifications.
 
 ---
 
-### Caching (Redis)
+### Caching
 
-The project uses **Redis** as a distributed cache to improve performance and reduce database load:
-
-- Frequently read data such as:
-  - Menus (foods & drinks)
-  - Table definitions
-- are cached in Redis behind a clean abstraction.
-
-Typical behaviours:
-
-- On read:
-  - Check Redis cache first
-  - Fallback to database if not present
-- On write/update:
-  - Update DB
-  - Invalidate or refresh related cache keys
+- The food, drink and menu lists are cached through `IDistributedCache`, in Redis or in memory
+- Changing one of them removes its cached list
 
 ---
 
 ### Async Messaging (RabbitMQ)
 
-The application integrates **RabbitMQ** for asynchronous, decoupled operations:
-
-- When certain events happen (for example):
-  - Reservation created
-  - Reservation confirmed/cancelled
-- The app publishes messages to RabbitMQ (e.g. `ReservationCreated`, `ReservationStatusChanged`).
-
-A background worker / consumer can:
-
-- Listen to these messages
-- Trigger side effects such as:
-  - Sending email notifications
-  - Logging / auditing
-  - Future integration with external services
+- Creating a reservation or changing its status puts an email message on the `email_notifications` queue
+- A background service in the API reads the queue. It does not send real emails: it logs them, and admins can list them at `/api/emaillogs`.
 
 ---
 
@@ -136,12 +81,13 @@ A background worker / consumer can:
 - **JWT Bearer Authentication**
 - **PostgreSQL**
 - **SignalR** for real-time communication
-- **Redis** for distributed caching
-- **RabbitMQ** for messaging
+- **Redis** for distributed caching (optional)
+- **RabbitMQ** for messaging (optional)
+- **xUnit, Moq and Testcontainers** for tests
 
 ### Frontend
 
-- Razor Pages
+- Razor views (MVC)
 - Bootstrap 5
 - Font Awesome
 - HTML5, CSS3, JavaScript
