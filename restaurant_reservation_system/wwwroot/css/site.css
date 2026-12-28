@@ -1,451 +1,473 @@
-/* Custom styles */
 :root {
-    /* Ana tema renkleri */
-    --primary-color: #2C3E50;
-    --secondary-color: #F0BB0C;       
-  --accent-color: #ECF0F1;
-    --text-color: #2C3E50;
-    --background-color: #F5F6FA;
-    
-    /* Card özel renkleri */
-    --card-header-bg: #2C3E50;
-    --card-header-text: #ECF0F1;
-    --card-border: #BDC3C7;
+    --brand: #6b1427;
+    --deep: #360a15;
+    --tint: #f8eeee;
+    --oak: #e0a458;
+    --ink: #221a1b;
+    --soft: #6a5d5f;
+    --line: #e6dcdc;
+    --field: #a99b9d;
+    --ok: #1f6b45;
+    --ok-tint: #e3f2e9;
+    --wait: #8a5200;
+    --wait-tint: #fdf0d9;
+    --off: #5a4f51;
+    --off-tint: #eeebeb;
+    --danger: #b3261e;
+    --head: Gloock, Georgia, serif;
+    --body: "Instrument Sans", "Segoe UI", sans-serif;
+    --lift: 0 12px 30px rgb(54 10 21 / .16);
 
-    --font-primary: 'Open Sans', sans-serif;
-    --font-secondary: 'Roboto', sans-serif;
-
-    --spacing-xs: 0.25rem;
-    --spacing-sm: 0.5rem;
---spacing-md: 1rem;
-    --spacing-lg: 1.5rem;
-    --spacing-xl: 2rem;
-
-    /* Border Radius */
-    --radius-sm: 12px;
-    --radius-md: 20px;
-    --radius-lg: 25px;
-    --radius-full: 50px;
-    --radius-input: 25px;
+    /* Bootstrap builds .bg-*, .text-* and its links from these. */
+    --bs-primary-rgb: 107, 20, 39;
+    --bs-success-rgb: 31, 107, 69;
+    --bs-danger-rgb: 179, 38, 30;
+    --bs-dark-rgb: 34, 26, 27;
+    --bs-light-rgb: 248, 238, 238;
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
- background-color: var(--background-color);
+    font-family: var(--body);
+    color: var(--ink);
+    background: #fff;
 }
 
-/* Navbar */
+h1, h2, h3, h4, h5,
+.h1, .h2, .h3, .h4, .h5 {
+    font-family: var(--head);
+    font-weight: 400;
+    text-wrap: balance;
+}
+
+h6, .h6 {
+    font-weight: 600;
+}
+
+/* The typeface has one weight, so a bolder one would be faked by the browser. */
+.display-4.fw-bold {
+    font-weight: 400 !important;
+}
+
+a {
+    color: var(--brand);
+}
+
+a:hover {
+    color: var(--deep);
+}
+
+.text-muted {
+    color: var(--soft) !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--oak);
+    outline-offset: 2px;
+}
+
+/* Navigation */
 .navbar {
-    padding: 1rem 0;
+    padding: .8rem 0;
 }
 
 .navbar-brand {
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: var(--primary-color) !important;
-    transition: color 0.3s ease;
+    font-family: var(--head);
+    font-size: 1.35rem;
 }
 
-.navbar-brand:hover {
-    color: var(--secondary-color) !important;
-}
-
-/* Nav Link with Underline Animation */
-.nav-link {
-    font-weight: 400;
-    font-size: 1.1rem;
-    color: var(--primary-color) !important;
-    transition: color 0.3s ease;
-    position: relative;
-    padding-bottom: 0.5rem;
-}
-
-.nav-link::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    width: 0;
-    height: 2px;
-    background-color: var(--secondary-color);
-    transition: all 0.3s ease;
-    transform: translateX(-50%);
-}
-
-.nav-link:hover::after {
-    width: 80%;
-}
-
-.nav-link:hover {
-    color: var(--secondary-color) !important;
-}
-
-/* Active nav link */
-.nav-link.active::after {
- width: 80%;
-    background-color: var(--primary-color);
-}
-
-.hero-section {
-    background-color: var(--background-color);
-    padding: 5rem 0;
-}
-
-/* Modern Button Styles */
-.btn {
-    border-radius: var(--radius-full);
-    padding: 0.6rem 1.5rem;
+.navbar .nav-link {
+    padding: .6rem .8rem;
+    border-radius: 6px;
     font-weight: 500;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    border: none;
-    position: relative;
-    overflow: hidden;
 }
 
-.btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+.navbar-light .nav-link:hover {
+    background: var(--tint);
+    color: var(--brand) !important;
 }
 
-.btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+.navbar-dark {
+    background: var(--deep);
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, var(--primary-color), #3d566e);
-    color: white;
+.navbar-dark .navbar-nav .nav-link {
+    color: #eadfe0;
 }
 
-.btn-primary:hover {
-    background: linear-gradient(135deg, var(--secondary-color), #d4a50a);
-    color: var(--primary-color);
+.navbar-dark .navbar-nav .nav-link:hover {
+    background: rgb(255 255 255 / .1);
+    color: #fff;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 6px;
+    padding: .6rem 1.2rem;
+    font-weight: 600;
+}
+
+.btn i, .stat-item i {
+    margin-right: .4rem;
+}
+
+.btn-sm {
+    padding: .4rem .85rem;
+}
+
+.btn-lg {
+    padding: .8rem 1.6rem;
+    font-size: 1.1rem;
+}
+
+.btn:focus {
+    box-shadow: none;
+}
+
+.btn-primary, .btn-primary:focus {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+.btn-primary:hover, .btn-primary:active {
+    background: var(--deep) !important;
+    border-color: var(--deep) !important;
 }
 
 .btn-outline-primary {
-    background: transparent;
-    border: 2px solid var(--primary-color);
-    color: var(--primary-color);
+    color: var(--brand);
+    border-color: var(--brand);
 }
 
 .btn-outline-primary:hover {
- background: var(--primary-color);
-    border-color: var(--primary-color);
-    color: white;
+    background: var(--tint);
+    border-color: var(--deep);
+    color: var(--deep);
 }
 
-.btn-secondary {
-    background: linear-gradient(135deg, #6c757d, #868e96);
-    color: white;
+.btn-secondary, .btn-warning {
+    background: #fff;
+    border-color: var(--field);
+    color: var(--ink);
 }
 
-.btn-secondary:hover {
-    background: linear-gradient(135deg, #5a6268, #6c757d);
+.btn-secondary:hover, .btn-warning:hover {
+    background: var(--off-tint);
+    border-color: var(--soft);
+    color: var(--ink);
 }
 
 .btn-success {
-    background: linear-gradient(135deg, #27ae60, #2ecc71);
-    color: white;
+    background: var(--ok);
+    border-color: var(--ok);
 }
 
 .btn-success:hover {
-    background: linear-gradient(135deg, #219a52, #27ae60);
+    background: #17523a;
+    border-color: #17523a;
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, #e74c3c, #ec7063);
-    color: white;
-}
-
-.btn-danger:hover {
-  background: linear-gradient(135deg, #c0392b, #e74c3c);
+    background: var(--danger);
+    border-color: var(--danger);
 }
 
 .btn-outline-danger {
-    background: transparent;
-    border: 2px solid #e74c3c;
-    color: #e74c3c;
+    color: var(--danger);
+    border-color: #e3b9b6;
 }
 
 .btn-outline-danger:hover {
-    background: #e74c3c;
-  color: white;
+    background: var(--danger);
+    border-color: var(--danger);
 }
 
-.btn-outline-success {
-    background: transparent;
-    border: 2px solid #27ae60;
-    color: #27ae60;
-}
-
-.btn-outline-success:hover {
-background: #27ae60;
-    color: white;
-}
-
-.btn-outline-warning {
-    background: transparent;
-    border: 2px solid #f39c12;
-    color: #f39c12;
-}
-
-.btn-outline-warning:hover {
-    background: #f39c12;
-    color: white;
-}
-
-/* Large buttons */
-.btn-lg {
-    padding: 0.8rem 2rem;
-    font-size: 1.1rem;
-}
-
-/* Small buttons */
-.btn-sm {
-    padding: 0.4rem 1rem;
-font-size: 0.875rem;
-}
-
-/* Modern Card Styles */
-.card {
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-md);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    overflow: hidden;
-}
-
-.card:hover {
-    transform: translateY(-4px);
-box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.card-header {
-    background-color: var(--card-header-bg);
-    color: var(--card-header-text);
-    border-bottom: 1px solid var(--card-border);
-    padding: 1.25rem 1.5rem;
-    font-weight: 500;
-    border-radius: 0;
-}
-
-.card-body {
-    padding: 1.5rem;
-}
-
-.card-footer {
-    background-color: transparent;
-    border-top: 1px solid var(--card-border);
-    padding: 1rem 1.5rem;
-    border-radius: 0;
-}
-
-/* Admin paneli için özel card header stili */
-.admin-card .card-header {
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-    color: white;
-}
-
-/* Rezervasyon cardları için özel stil */
-.user-reservation-card .card-header {
-    background-color: var(--primary-color);
-    color: white;
-}
-
-/* Menü cardları için özel stil */
-.menu-card .card-header {
-    background: var(--primary-color);
-    color: white;
-    border-bottom: 2px solid var(--secondary-color);
-}
-
-/* Modern Form Controls */
-.form-control {
-    border-radius: var(--radius-input);
-    padding: 0.75rem 1.25rem;
-    border: 1px solid var(--card-border);
-    transition: all 0.3s ease;
-    background-color: #fff;
-}
-
-.form-control:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.15);
-    outline: none;
-}
-
-.form-control:disabled {
-    background-color: var(--accent-color);
-    opacity: 0.8;
-}
-
-/* Textarea */
-textarea.form-control {
-    border-radius: var(--radius-md);
-    min-height: 100px;
-    resize: vertical;
-}
-
-.form-select {
-    border-radius: var(--radius-input);
-    padding: 0.75rem 1.25rem;
-    border: 1px solid var(--card-border);
-    transition: all 0.3s ease;
-    background-color: #fff;
-    cursor: pointer;
-}
-
-.form-select:focus {
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.15);
-    outline: none;
-}
-
-/* Form Label */
+/* Forms */
 .form-label {
-    font-weight: 500;
-    color: var(--text-color);
-    margin-bottom: 0.5rem;
+    font-weight: 600;
+    margin-bottom: .3rem;
 }
 
-/* Checkbox & Radio modernization */
-.form-check-input {
-    width: 1.25rem;
-    height: 1.25rem;
+.form-control, .form-select {
+    min-height: 46px;
+    border-color: var(--field);
     border-radius: 6px;
-    cursor: pointer;
-    border: 2px solid var(--card-border);
-    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgb(107 20 39 / .18);
+}
+
+.form-check-input {
+    width: 1.2em;
+    height: 1.2em;
+    border-color: var(--field);
 }
 
 .form-check-input:checked {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
+    background-color: var(--brand);
+    border-color: var(--brand);
 }
 
-.form-check-input:focus {
-    box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.15);
+/* Cards */
+.card {
+    border-color: var(--line);
+    border-radius: 10px;
+    overflow: hidden;
 }
 
-.form-check-label {
-    cursor: pointer;
-    margin-left: 0.25rem;
+.card-header {
+    padding: 1rem 1.25rem;
+    background: var(--brand);
+    color: #fff;
 }
 
-/* Input Group */
-.input-group .form-control {
-    border-radius: var(--radius-input);
+.card-body {
+    padding: 1.25rem;
 }
 
-.input-group .form-control:first-child {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+.shadow, .shadow-sm {
+    box-shadow: 0 6px 24px rgb(54 10 21 / .1) !important;
 }
 
-.input-group .form-control:last-child {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+/* Only cards in a grid react, not the panels that hold forms or tables. */
+[class*="row-cols-"] > .col > .card {
+    transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 
-.input-group .btn {
-    border-radius: var(--radius-input);
+[class*="row-cols-"] > .col > .card:hover,
+[class*="row-cols-"] > .col > .card:focus-within {
+    border-color: var(--brand) !important;
+    box-shadow: var(--lift);
+    transform: translateY(-3px);
 }
 
-/* Menu Item Card */
-.menu-item-card {
-    background: var(--background-color);
-}
-
-/* Admin kartları */
-.admin-food-card .card-header,
-.admin-drink-card .card-header {
-    background: var(--primary-color);
-    color: white;
-}
-
-/* Guest reservation card */
-.guest-reservation-card .card-header {
-  background: var(--accent-color);
-    color: var(--text-color);
-}
-
-/* Form Container / Box Styles (Login, Register, Reservation pages) */
-.bg-white.shadow,
-.bg-white.p-4.shadow {
-    border-radius: var(--radius-lg) !important;
-}
-
-.rounded-3 {
-    border-radius: var(--radius-lg) !important;
-}
-
-/* Rezervasyon form kartı */
-.reservation-form-card {
-    max-width: 600px;
-    margin: 0 auto;
-    border-radius: var(--radius-lg);
-}
-
-.reservation-form-card .card-header {
-    background: var(--primary-color);
-    color: white;
-}
-
-/* Alert/Badge Radius */
-.alert {
-    border-radius: var(--radius-sm);
-}
-
+/* Badges */
 .badge {
-    border-radius: var(--radius-sm);
-  padding: 0.4rem 0.75rem;
+    padding: .35em .7em;
+    border-radius: 5px;
+    font-size: .85rem;
+    font-weight: 600;
 }
 
-/* Modal Radius */
-.modal-content {
-  border-radius: var(--radius-md);
-    overflow: hidden;
+.badge.bg-warning, .status-pending {
+    background: var(--wait-tint) !important;
+    color: var(--wait);
 }
 
-.modal-header {
-    border-radius: 0;
+.badge.bg-success, .status-confirmed {
+    background: var(--ok-tint) !important;
+    color: var(--ok);
 }
 
-/* Table modernization */
-.table {
-    border-radius: var(--radius-sm);
-    overflow: hidden;
+.badge.bg-secondary, .status-outdated {
+    background: var(--off-tint) !important;
+    color: var(--off);
+}
+
+.progress-bar.bg-warning {
+    background: var(--oak) !important;
+    color: var(--ink);
+}
+
+/* Tables, lists, dialogs, alerts */
+.table > :not(caption) > * > * {
+    padding: .8rem .75rem;
+    border-color: var(--line);
+    vertical-align: middle;
 }
 
 .table thead th {
-    background-color: var(--primary-color);
- color: white;
-    font-weight: 500;
-    border: none;
+    color: var(--soft);
+    font-weight: 600;
 }
 
-.table-hover tbody tr {
-    transition: background-color 0.2s ease;
+.table-light {
+    --bs-table-bg: #fff;
 }
 
-.table-hover tbody tr:hover {
-    background-color: rgba(44, 62, 80, 0.05);
+.table > :not(:first-child) {
+    border-top: 0;
 }
 
-@media (max-width: 768px) {
-    .hero-section {
-        text-align: center;
-padding: 3rem 0;
+.table-hover > tbody > tr:hover {
+    --bs-table-accent-bg: var(--tint);
+}
+
+.list-group-item {
+    border-color: var(--line);
+}
+
+.modal-content {
+    border: 0;
+    border-radius: 10px;
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--line);
+}
+
+.alert {
+    border: 0;
+    border-radius: 8px;
+}
+
+.alert-success {
+    background: var(--ok-tint);
+    color: var(--ok);
+}
+
+.alert-danger {
+    background: #fbe9e7;
+    color: #8c1d18;
+}
+
+/* Live notifications */
+.notes {
+    position: fixed;
+    right: 20px;
+    z-index: 1090;
+    display: grid;
+    gap: 10px;
+    width: min(360px, calc(100% - 40px));
+}
+
+.notes-top {
+    top: 80px;
+}
+
+.notes-bottom {
+    bottom: 20px;
+}
+
+.note {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .9rem 1rem .9rem 1.1rem;
+    border-top: 4px solid var(--ok);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 10px 34px rgb(54 10 21 / .28);
+}
+
+.note-wait {
+    border-color: var(--oak);
+}
+
+.note-bad {
+    border-color: var(--danger);
+}
+
+.note b, .note small {
+    display: block;
+}
+
+.note small {
+    color: var(--soft);
+}
+
+/* Reservation cards: shared by My Reservations and the admin list until those pages are rebuilt. */
+.page-header {
+    margin-bottom: 1.5rem;
+}
+
+.filter-container, .stats-container, .action-buttons, .created-info, .contact-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.filter-container {
+    margin-bottom: 1.5rem;
+}
+
+.filter-container .form-select {
+    width: auto;
+}
+
+.stats-container {
+    gap: .5rem 1.5rem;
+}
+
+.page-header .stats-container {
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+.status-badge, .reservation-type-badge {
+    padding: .3em .7em;
+    border-radius: 5px;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.reservation-type-badge {
+    background: rgb(255 255 255 / .15);
+}
+
+.reservation-number {
+    margin: 0;
+}
+
+.customer-name {
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.reservation-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem 1rem;
+    margin-block: 1rem;
+}
+
+.detail-item i {
+    display: none;
+}
+
+.detail-label {
+    display: block;
+    color: var(--soft);
+    font-size: .9rem;
+}
+
+.detail-value {
+    font-weight: 600;
+}
+
+.created-info {
+    margin-bottom: 1rem;
+    color: var(--soft);
+    font-size: .9rem;
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .note {
+        animation: note-in .25s ease-out;
     }
 
-  .card {
-        border-radius: var(--radius-sm);
+    @keyframes note-in {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [class*="row-cols-"] > .col > .card {
+        transition: none;
     }
 
-  .form-control,
-    .form-select {
-        padding: 0.65rem 1rem;
-        border-radius: var(--radius-md);
+    [class*="row-cols-"] > .col > .card:hover,
+    [class*="row-cols-"] > .col > .card:focus-within {
+        transform: none;
     }
 }
