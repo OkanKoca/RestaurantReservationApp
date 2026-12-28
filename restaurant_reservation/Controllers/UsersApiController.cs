@@ -91,6 +91,13 @@ namespace restaurant_reservation.Controllers
         }
 
         [Authorize]
+        [HttpPost("hub-token")]
+        public IActionResult CreateHubToken()
+        {
+            return Ok(new { token = _userService.CreateHubToken(User) });
+        }
+
+        [Authorize]
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {

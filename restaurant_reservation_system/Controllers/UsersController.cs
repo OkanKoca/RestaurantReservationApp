@@ -72,6 +72,26 @@ namespace restaurant_reservation_system.Controllers
             return View(model);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> HubToken()
+        {
+            var token = HttpContext.Session.GetString("token");
+
+            if (string.IsNullOrEmpty(token))
+                return Unauthorized();
+
+            using var client = new HttpClient();
+            client.BaseAddress = new Uri("https://localhost:7284/api/");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+            var response = await client.PostAsync("users/hub-token", null);
+
+            if (!response.IsSuccessStatusCode)
+                return Unauthorized();
+
+            return Json(await response.Content.ReadFromJsonAsync<TokenResponse>());
+        }
+
         public async Task<IActionResult> Logout()
         {
             var token = HttpContext.Session.GetString("token");

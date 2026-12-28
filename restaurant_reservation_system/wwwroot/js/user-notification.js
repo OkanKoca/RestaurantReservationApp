@@ -15,10 +15,8 @@
 var UserNotification = {
     connection: null,
     container: null,
-    userId: null,
 
-    init: function (userId) {
-        this.userId = userId;
+    init: function () {
         this.createContainer();
         this.connect();
     },
@@ -43,7 +41,7 @@ var UserNotification = {
         var self = this;
 
         this.connection = new signalR.HubConnectionBuilder()
-            .withUrl("https://localhost:7284/userNotificationHub")
+            .withUrl("https://localhost:7284/userNotificationHub", { accessTokenFactory: getHubToken })
             .withAutomaticReconnect()
             .build();
 
@@ -57,16 +55,6 @@ var UserNotification = {
         this.connection.start()
             .then(function () {
                 console.log("UserNotificationHub connected");
-                // Kullanýcý grubuna katýl
-                if (self.userId) {
-                    self.connection.invoke("JoinUserGroup", self.userId.toString())
-                        .then(function () {
-                            console.log("Joined user group: user_" + self.userId);
-                        })
-                        .catch(function (err) {
-                            console.error("Failed to join user group:", err);
-                        });
-                }
             })
             .catch(function (err) {
                 console.error("UserNotificationHub connection error:", err);
@@ -80,9 +68,6 @@ var UserNotification = {
         // Yeniden baðlandýðýnda
         this.connection.onreconnected(function () {
             console.log("UserNotificationHub reconnected");
-            if (self.userId) {
-                self.connection.invoke("JoinUserGroup", self.userId.toString());
-            }
         });
     },
 
@@ -116,19 +101,23 @@ var UserNotification = {
             '</div>' +
             '<div style="flex: 1;">' +
             '<div style="font-weight: 700; font-size: 1rem; margin-bottom: 6px;">' + title + '</div>' +
-            '<div style="font-size: 0.9rem; opacity: 0.95; margin-bottom: 10px;">' + message + '</div>' +
+            '<div style="font-size: 0.9rem; opacity: 0.95; margin-bottom: 10px;" data-text="message"></div>' +
             '<div style="display: flex; flex-wrap: wrap; gap: 8px;">' +
             '<span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">' +
-            '<i class="fas fa-calendar" style="margin-right: 5px;"></i>' + date +
+            '<i class="fas fa-calendar" style="margin-right: 5px;"></i><span data-text="date"></span>' +
             '</span>' +
             '<span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">' +
-            '<i class="fas fa-clock" style="margin-right: 5px;"></i>' + hour +
+            '<i class="fas fa-clock" style="margin-right: 5px;"></i><span data-text="hour"></span>' +
             '</span>' +
             '</div>' +
             '</div>' +
             '<button onclick="this.parentElement.remove()" style="background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">' +
             '<i class="fas fa-times"></i>' +
             '</button>';
+
+        toast.querySelector('[data-text="message"]').textContent = message;
+        toast.querySelector('[data-text="date"]').textContent = date;
+        toast.querySelector('[data-text="hour"]').textContent = hour;
 
         this.container.appendChild(toast);
 
@@ -141,9 +130,6 @@ var UserNotification = {
 
     disconnect: function () {
         if (this.connection) {
-            if (this.userId) {
-                this.connection.invoke("LeaveUserGroup", this.userId.toString());
-            }
             this.connection.stop();
         }
     }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using restaurant_reservation.Data.Abstract;
@@ -73,6 +74,30 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuer = false,
         ValidateAudience = false
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            // Browsers can't send a header with a WebSocket, so SignalR puts the token in the query string.
+            if (IsHub(context.HttpContext))
+            {
+                context.Token = context.Request.Query["access_token"];
+            }
+
+            return Task.CompletedTask;
+        },
+        OnTokenValidated = context =>
+        {
+            if (context.Principal!.HasClaim(claim => claim.Type == UserService.HubTokenClaim) && !IsHub(context.HttpContext))
+            {
+                context.Fail("This token is only valid for notifications.");
+            }
+
+            return Task.CompletedTask;
+        }
+    };
+
+    static bool IsHub(HttpContext context) => context.GetEndpoint()?.Metadata.GetMetadata<HubMetadata>() != null;
 });
 
 builder.Services.AddControllers()

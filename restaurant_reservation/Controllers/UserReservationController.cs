@@ -126,7 +126,7 @@ namespace restaurant_reservation.Controllers
             {
                 var isConfirmed = reservation.Status == "Confirmed";
                 await _userNotificationHub.Clients
-                   .Group($"user_{reservation.Customer.Id}")
+                   .User(reservation.Customer.Id.ToString())
                   .SendAsync("ReservationStatusChanged", new
                   {
                       ReservationId = id,

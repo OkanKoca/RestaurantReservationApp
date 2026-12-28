@@ -48,23 +48,29 @@ var AdminToast = {
             '<div style="flex: 1;">' +
             '<div style="font-weight: 700,700; font-size: 1rem; margin-bottom: 6px;">' + title + '</div>' +
             '<div style="font-size: 0.9rem; opacity: 0.95; margin-bottom: 10px;">' +
-            '<i class="fas fa-user" style="margin-right: 6px;"></i>' + customerName +
+            '<i class="fas fa-user" style="margin-right: 6px;"></i><span data-text="name"></span>' +
             '</div>' +
             '<div style="display: flex; flex-wrap: wrap; gap: 8px;">' +
             '<span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">' +
-            '<i class="fas fa-chair" style="margin-right: 5px;"></i>Table ' + table +
+            '<i class="fas fa-chair" style="margin-right: 5px;"></i>Table <span data-text="table"></span>' +
             '</span>' +
             '<span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">' +
-            '<i class="fas fa-calendar" style="margin-right: 5px;"></i>' + date +
+            '<i class="fas fa-calendar" style="margin-right: 5px;"></i><span data-text="date"></span>' +
             '</span>' +
             '<span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">' +
-            '<i class="fas fa-clock" style="margin-right: 5px;"></i>' + hour +
+            '<i class="fas fa-clock" style="margin-right: 5px;"></i><span data-text="hour"></span>' +
             '</span>' +
             '</div>' +
             '</div>' +
             '<button onclick="this.parentElement.remove()" style="background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">' +
             '<i class="fas fa-times"></i>' +
             '</button>';
+
+        // The guest types the name, so it must never be read as HTML.
+        toast.querySelector('[data-text="name"]').textContent = customerName;
+        toast.querySelector('[data-text="table"]').textContent = table;
+        toast.querySelector('[data-text="date"]').textContent = date;
+        toast.querySelector('[data-text="hour"]').textContent = hour;
 
         this.container.appendChild(toast);
 

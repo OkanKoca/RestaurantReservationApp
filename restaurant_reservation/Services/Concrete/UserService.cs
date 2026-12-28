@@ -14,6 +14,9 @@ namespace restaurant_reservation.Services.Concrete
 {
     public class UserService : IUserService
     {
+        /// <summary>Marks a short-lived token that a browser may hold, because only the hubs accept it.</summary>
+        public const string HubTokenClaim = "hub_only";
+
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;
         private readonly RestaurantContext _context;
@@ -119,6 +122,14 @@ namespace restaurant_reservation.Services.Concrete
             return (false, null, "Invalid email or password.");
         }
 
+        public string CreateHubToken(ClaimsPrincipal user)
+        {
+            var claims = user.FindAll(claim => claim.Type is ClaimTypes.NameIdentifier or ClaimTypes.Role)
+                .Append(new Claim(HubTokenClaim, "true"));
+
+            return WriteToken(claims, TimeSpan.FromMinutes(1));
+        }
+
         public async Task LogoutAsync()
         {
             await _signInManager.SignOutAsync();
@@ -188,22 +199,28 @@ namespace restaurant_reservation.Services.Concrete
 
         private string GenerateJwt(AppUser user)
         {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(
-               _configuration.GetSection("AppSettings:SecretKey").Value ?? "");
             var userRoles = _userManager.GetRolesAsync(user);
             var userRole = userRoles.Result.FirstOrDefault() ?? "Customer";
 
+            return WriteToken(
+            [
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.UserName ?? ""),
+                new Claim(ClaimTypes.Role, userRole),
+                new Claim("role", userRole)
+            ], TimeSpan.FromDays(1));
+        }
+
+        private string WriteToken(IEnumerable<Claim> claims, TimeSpan lifetime)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(
+               _configuration.GetSection("AppSettings:SecretKey").Value ?? "");
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(new Claim[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Name, user.UserName ?? ""),
-                    new Claim(ClaimTypes.Role, userRole),
-                    new Claim("role", userRole)
-                }),
-                Expires = DateTime.UtcNow.AddDays(1),
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.UtcNow.Add(lifetime),
                 SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(key),
                 SecurityAlgorithms.HmacSha256Signature)

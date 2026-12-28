@@ -110,10 +110,7 @@
         <script src="~/js/user-notification.js" asp-append-version="true"></script>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
-                var userId = '@Context.Session.GetString("userId")';
-                    if (userId) {
-                        UserNotification.init(userId);
-                    }
+                UserNotification.init();
                });
 
                 // Sayfa kapanırken bağlantıyı kes
