@@ -1,7 +1,7 @@
 namespace restaurant_reservation_api.Messaging
 {
     /// <summary>
-    /// RabbitMQ ile gönderilecek email mesaj modeli
+    /// RabbitMQ ile gÃ¶nderilecek email mesaj modeli
     /// </summary>
     public class EmailMessage
     {

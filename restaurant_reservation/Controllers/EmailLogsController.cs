@@ -5,8 +5,8 @@ using restaurant_reservation_api.Messaging;
 namespace restaurant_reservation_api.Controllers
 {
     /// <summary>
-    /// RabbitMQ üzerinden gönderilen email'lerin loglarını gösteren controller.
-    /// Bu sayede RabbitMQ'nun çalıştığını doğrulayabiliriz.
+    /// RabbitMQ Ã¼zerinden gÃ¶nderilen email'lerin loglarÄ±nÄ± gÃ¶steren controller.
+    /// Bu sayede RabbitMQ'nun Ã§alÄ±ÅŸtÄ±ÄŸÄ±nÄ± doÄŸrulayabiliriz.
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
@@ -23,8 +23,8 @@ namespace restaurant_reservation_api.Controllers
         }
 
         /// <summary>
-        /// RabbitMQ Consumer tarafından işlenen tüm email loglarını döner.
-        /// Bu endpoint sayesinde RabbitMQ'nun çalışıp çalışmadığını görebilirsiniz.
+        /// RabbitMQ Consumer tarafÄ±ndan iÅŸlenen tÃ¼m email loglarÄ±nÄ± dÃ¶ner.
+        /// Bu endpoint sayesinde RabbitMQ'nun Ã§alÄ±ÅŸÄ±p Ã§alÄ±ÅŸmadÄ±ÄŸÄ±nÄ± gÃ¶rebilirsiniz.
         /// </summary>
         /// 
 
@@ -39,15 +39,15 @@ namespace restaurant_reservation_api.Controllers
             {
                 TotalEmailsSent = logs.Count,
                 Message = logs.Count > 0
-             ? "? RabbitMQ çalışıyor! Aşağıda gönderilen email logları var."
-               : "?? Henüz email gönderilmedi. Bir rezervasyon oluşturun.",
+             ? "RabbitMQ Ã§alÄ±ÅŸÄ±yor! AÅŸaÄŸÄ±da gÃ¶nderilen email loglarÄ± var."
+               : "HenÃ¼z email gÃ¶nderilmedi. Bir rezervasyon oluÅŸturun.",
                 Emails = logs
             });
         }
 
         /// <summary>
-        /// Test amaçlı manuel email gönderir.
-        /// RabbitMQ'nun çalışıp çalışmadığını test etmek için kullanabilirsiniz.
+        /// Test amaÃ§lÄ± manuel email gÃ¶nderir.
+        /// RabbitMQ'nun Ã§alÄ±ÅŸÄ±p Ã§alÄ±ÅŸmadÄ±ÄŸÄ±nÄ± test etmek iÃ§in kullanabilirsiniz.
         /// </summary>
         [HttpPost("test")]
         public async Task<ActionResult> SendTestEmail([FromBody] TestEmailRequest? request)
@@ -55,29 +55,29 @@ namespace restaurant_reservation_api.Controllers
             var emailMessage = new EmailMessage
             {
                 To = request?.Email ?? "test@example.com",
-                Subject = "?? Test Email - RabbitMQ Çalışıyor!",
-                Body = $"Bu bir test emailidir. Gönderilme zamanı: {DateTime.Now:dd.MM.yyyy HH:mm:ss}"
+                Subject = "Test Email - RabbitMQ Ã‡alÄ±ÅŸÄ±yor!",
+                Body = $"Bu bir test emailidir. GÃ¶nderilme zamanÄ±: {DateTime.Now:dd.MM.yyyy HH:mm:ss}"
             };
 
             await _publisher.PublishEmailAsync(emailMessage);
 
             return Ok(new
             {
-                Message = "? Test email mesajı RabbitMQ queue'suna gönderildi!",
-                Note = "Birkaç saniye içinde /api/emaillogs endpoint'inden email logunu görebilirsiniz.",
+                Message = "Test email mesajÄ± RabbitMQ queue'suna gÃ¶nderildi!",
+                Note = "BirkaÃ§ saniye iÃ§inde /api/emaillogs endpoint'inden email logunu gÃ¶rebilirsiniz.",
                 EmailMessage = emailMessage
             });
         }
 
         /// <summary>
-        /// Email loglarını temizler
+        /// Email loglarÄ±nÄ± temizler
         /// </summary>
         /// 
         [HttpDelete]
         public ActionResult ClearLogs()
         {
             EmailConsumerService.SentEmails.Clear();
-            return Ok(new { Message = "? Email logları temizlendi." });
+            return Ok(new { Message = "Email loglarÄ± temizlendi." });
         }
     }
 

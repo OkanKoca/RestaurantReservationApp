@@ -7,7 +7,7 @@
     --text-color: #2C3E50;
     --background-color: #F5F6FA;
     
-    /* Card özel renkleri */
+    /* Card Ã¶zel renkleri */
     --card-header-bg: #2C3E50;
     --card-header-text: #ECF0F1;
     --card-border: #BDC3C7;
@@ -241,19 +241,19 @@ box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
     border-radius: 0;
 }
 
-/* Admin paneli için özel card header stili */
+/* Admin paneli iÃ§in Ã¶zel card header stili */
 .admin-card .card-header {
     background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
     color: white;
 }
 
-/* Rezervasyon cardlarý için özel stil */
+/* Rezervasyon cardlarÄ± iÃ§in Ã¶zel stil */
 .user-reservation-card .card-header {
     background-color: var(--primary-color);
     color: white;
 }
 
-/* Menü cardlarý için özel stil */
+/* MenÃ¼ cardlarÄ± iÃ§in Ã¶zel stil */
 .menu-card .card-header {
     background: var(--primary-color);
     color: white;
@@ -357,7 +357,7 @@ textarea.form-control {
     background: var(--background-color);
 }
 
-/* Admin kartlarý */
+/* Admin kartlarÄ± */
 .admin-food-card .card-header,
 .admin-drink-card .card-header {
     background: var(--primary-color);
@@ -380,7 +380,7 @@ textarea.form-control {
     border-radius: var(--radius-lg) !important;
 }
 
-/* Rezervasyon form kartý */
+/* Rezervasyon form kartÄ± */
 .reservation-form-card {
     max-width: 600px;
     margin: 0 auto;

@@ -1,7 +1,7 @@
 namespace restaurant_reservation_api.Messaging
 {
     /// <summary>
-    /// Gönderilen email'lerin logunu tutan model
+    /// GÃ¶nderilen email'lerin logunu tutan model
     /// </summary>
     public class EmailLog
     {

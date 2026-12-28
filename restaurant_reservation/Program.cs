@@ -106,7 +106,7 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// CORS politikasýný ekle
+// CORS politikasÄ±nÄ± ekle
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("SignalR",
@@ -159,7 +159,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// CORS politikasýný etkinleþtir
+// CORS politikasÄ±nÄ± etkinleÅŸtir
 app.UseCors("SignalR");
 
 app.UseAuthorization();

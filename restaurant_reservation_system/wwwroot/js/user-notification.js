@@ -22,7 +22,7 @@ var UserNotification = {
     },
 
     createContainer: function () {
-        // Toast container oluþtur (sað üst)
+        // Toast container oluÅŸtur (saÄŸ Ã¼st)
         this.container = document.createElement('div');
         this.container.id = 'userNotificationContainer';
         this.container.style.cssText =
@@ -45,13 +45,13 @@ var UserNotification = {
             .withAutomaticReconnect()
             .build();
 
-        // Rezervasyon durumu deðiþtiðinde
+        // Rezervasyon durumu deÄŸiÅŸtiÄŸinde
         this.connection.on("ReservationStatusChanged", function (data) {
             console.log("Reservation status changed:", data);
             self.showStatusNotification(data);
         });
 
-        // Baðlantýyý baþlat
+        // BaÄŸlantÄ±yÄ± baÅŸlat
         this.connection.start()
             .then(function () {
                 console.log("UserNotificationHub connected");
@@ -60,12 +60,12 @@ var UserNotification = {
                 console.error("UserNotificationHub connection error:", err);
             });
 
-        // Baðlantý kesildiðinde
+        // BaÄŸlantÄ± kesildiÄŸinde
         this.connection.onclose(function () {
             console.log("UserNotificationHub disconnected");
         });
 
-        // Yeniden baðlandýðýnda
+        // Yeniden baÄŸlandÄ±ÄŸÄ±nda
         this.connection.onreconnected(function () {
             console.log("UserNotificationHub reconnected");
         });

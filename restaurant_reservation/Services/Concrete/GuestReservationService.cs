@@ -77,19 +77,19 @@ namespace restaurant_reservation.Services.Concrete
                 return (false, "No available tables for the requested date, time and number of guests.", null);
             }
 
-            // RabbitMQ ile email bildirimi gönder
+            // RabbitMQ ile email bildirimi gÃ¶nder
             var emailMessage = new EmailMessage
             {
                 To = dto.Email,
-                Subject = "Rezervasyonunuz Oluşturuldu!",
+                Subject = "Rezervasyonunuz OluÅŸturuldu!",
                 Body = 
-                    $"Sayın {dto.FullName},\n\n" +
-                    $"Rezervasyonunuz başarıyla oluşturuldu!\n\n" +
+                    $"SayÄ±n {dto.FullName},\n\n" +
+                    $"Rezervasyonunuz baÅŸarÄ±yla oluÅŸturuldu!\n\n" +
                     $"Tarih: {startsAt:dd.MM.yyyy}\n" +
                     $"Saat: {startsAt:HH:mm}\n" +
-                    $"Kişi Sayısı: {dto.NumberOfGuests}\n" +
+                    $"KiÅŸi SayÄ±sÄ±: {dto.NumberOfGuests}\n" +
                     $"Masa No: {guestReservation.TableId}\n\n" +
-                    $"Bizi tercih ettiğiniz için teşekkür ederiz!"
+                    $"Bizi tercih ettiÄŸiniz iÃ§in teÅŸekkÃ¼r ederiz!"
             };
             await _rabbitMQPublisher.PublishEmailAsync(emailMessage);
 
@@ -157,19 +157,19 @@ namespace restaurant_reservation.Services.Concrete
             {
                 existingReservation.Status = ReservationStatus.Pending.ToString();
 
-                // Rezervasyon onayı iptal olduğunda email gönder
+                // Rezervasyon onayÄ± iptal olduÄŸunda email gÃ¶nder
                 var emailMessage = new EmailMessage
                 {
                     To = existingReservation.Email,
-                    Subject = "Rezervasyonunuz Onayınız İptal Edildi!",
+                    Subject = "Rezervasyonunuz OnayÄ±nÄ±z Ä°ptal Edildi!",
                     Body =
-                        $"Sayın {existingReservation.FullName},\n\n" +
-                        $"Rezervasyonunuz yönetici tarafından onayınız iptal edildi.\n\n" +
+                        $"SayÄ±n {existingReservation.FullName},\n\n" +
+                        $"Rezervasyonunuz yÃ¶netici tarafÄ±ndan onayÄ±nÄ±z iptal edildi.\n\n" +
                         $"Tarih: {existingReservation.ReservationDate:dd.MM.yyyy}\n" +
                         $"Saat: {existingReservation.ReservationDate:HH:mm}\n" +
-                        $"Kişi Sayısı: {existingReservation.NumberOfGuests}\n" +
+                        $"KiÅŸi SayÄ±sÄ±: {existingReservation.NumberOfGuests}\n" +
                         $"Masa No: {existingReservation.TableId}\n\n" +
-                        $"Sorun olduğunu düşünüyorsanız bizimle iletişime geçebilirsiniz."
+                        $"Sorun olduÄŸunu dÃ¼ÅŸÃ¼nÃ¼yorsanÄ±z bizimle iletiÅŸime geÃ§ebilirsiniz."
                 };
                 await _rabbitMQPublisher.PublishEmailAsync(emailMessage);
             }
@@ -177,19 +177,19 @@ namespace restaurant_reservation.Services.Concrete
             {
                 existingReservation.Status = ReservationStatus.Confirmed.ToString();
 
-                // Rezervasyon onaylandığında email gönder
+                // Rezervasyon onaylandÄ±ÄŸÄ±nda email gÃ¶nder
                 var emailMessage = new EmailMessage
                 {
                     To = existingReservation.Email,
-                    Subject = "Rezervasyonunuz Onaylandı!",
+                    Subject = "Rezervasyonunuz OnaylandÄ±!",
                     Body = 
-                        $"Sayın {existingReservation.FullName},\n\n" +
-                        $"Rezervasyonunuz yönetici tarafından onaylandı!\n\n" +
+                        $"SayÄ±n {existingReservation.FullName},\n\n" +
+                        $"Rezervasyonunuz yÃ¶netici tarafÄ±ndan onaylandÄ±!\n\n" +
                         $"Tarih: {existingReservation.ReservationDate:dd.MM.yyyy}\n" +
                         $"Saat: {existingReservation.ReservationDate:HH:mm}\n" +
-                        $"Kişi Sayısı: {existingReservation.NumberOfGuests}\n" +
+                        $"KiÅŸi SayÄ±sÄ±: {existingReservation.NumberOfGuests}\n" +
                         $"Masa No: {existingReservation.TableId}\n\n" +
-                        $"Sizi ağırlamak için sabırsızlanıyoruz!"
+                        $"Sizi aÄŸÄ±rlamak iÃ§in sabÄ±rsÄ±zlanÄ±yoruz!"
                 };
                 await _rabbitMQPublisher.PublishEmailAsync(emailMessage);
             }

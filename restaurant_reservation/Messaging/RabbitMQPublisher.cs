@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace restaurant_reservation_api.Messaging
 {
     /// <summary>
-    /// RabbitMQ'ya mesaj gönderen publisher servisi
+    /// RabbitMQ'ya mesaj gÃ¶nderen publisher servisi
     /// </summary>
     public interface IRabbitMQPublisher
     {
@@ -46,11 +46,11 @@ namespace restaurant_reservation_api.Messaging
                 .GetAwaiter().GetResult();
 
                 _initialized = true;
-                _logger.LogInformation("RabbitMQ Publisher başarıyla başlatıldı. Queue: {QueueName}", QueueName);
+                _logger.LogInformation("RabbitMQ Publisher baÅŸarÄ±yla baÅŸlatÄ±ldÄ±. Queue: {QueueName}", QueueName);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "RabbitMQ bağlantısı kurulamadı. Publisher devre dışı.");
+                _logger.LogError(ex, "RabbitMQ baÄŸlantÄ±sÄ± kurulamadÄ±. Publisher devre dÄ±ÅŸÄ±.");
                 _initialized = false;
             }
         }
@@ -59,7 +59,7 @@ namespace restaurant_reservation_api.Messaging
         {
             if (!_initialized)
             {
-                _logger.LogWarning("RabbitMQ bağlantısı yok. Mesaj gönderilemedi: {Subject}", message.Subject);
+                _logger.LogWarning("RabbitMQ baÄŸlantÄ±sÄ± yok. Mesaj gÃ¶nderilemedi: {Subject}", message.Subject);
                 return;
             }
 
@@ -82,12 +82,12 @@ namespace restaurant_reservation_api.Messaging
                     body: body
                 );
 
-                _logger.LogInformation("Email mesajı queue'ya gönderildi. To: {To}, Subject: {Subject}, MessageId: {MessageId}",
+                _logger.LogInformation("Email mesajÄ± queue'ya gÃ¶nderildi. To: {To}, Subject: {Subject}, MessageId: {MessageId}",
                 message.To, message.Subject, message.MessageId);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Mesaj gönderilirken hata oluştu: {Subject}", message.Subject);
+                _logger.LogError(ex, "Mesaj gÃ¶nderilirken hata oluÅŸtu: {Subject}", message.Subject);
             }
         }
 

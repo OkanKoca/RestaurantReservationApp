@@ -22,7 +22,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
-// Session'ý etkinleþtir
+// Session'Ä± etkinleÅŸtir
 app.UseSession();
 
 app.MapControllerRoute(
